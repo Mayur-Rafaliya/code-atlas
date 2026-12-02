@@ -59,9 +59,6 @@
   .levelhint p { color: var(--muted); font-size: 14px; max-width: 680px; margin-top: 4px; }
   .legend { position: absolute; left: 18px; bottom: 14px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 8px 14px; font: 400 11px var(--font-m); color: var(--muted); max-width: calc(100% - 90px); z-index: 2; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .zoomctl { position: absolute; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
-  .zoomctl button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); font: 600 16px var(--font-m); color: var(--text); }
-  .zoomctl button:hover { border-color: var(--g); }
   #world.out { opacity: 0; }
 
   /* lanes: the numbered columns that give each level its structure */
@@ -208,6 +205,8 @@
   .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; background: var(--s1); }
   .seg button { border: 0; background: none; border-radius: 7px; padding: 5px 12px; font: 500 12px var(--font-m); letter-spacing: .06em; color: var(--muted); }
   .seg button.on { background: var(--g); color: var(--on-g); }
+  .seg a { border-radius: 7px; padding: 5px 12px; font: 500 12px var(--font-m); letter-spacing: .06em; color: var(--muted); text-decoration: none; }
+  .seg a:hover, a.btn:hover { color: var(--text); } a.btn { text-decoration: none; display: inline-block; }
   /* story mode */
   .story { position: absolute; inset: 0; top: 150px; display: flex; flex-direction: column; background: var(--bg); z-index: 1; }
   .story[hidden], .tbtn.beg[hidden] { display: none; }
@@ -258,7 +257,7 @@
   .sworld select { font: 500 13px var(--font-b); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
   .cast small { display: block; margin: 0; font: 400 11px var(--font-m); color: var(--muted); }
   .sheetbtn { display: none; }
-  .stage, #gsvg { touch-action: none; }
+  .stage { touch-action: pinch-zoom; } #gsvg { touch-action: none; }
   @media (max-width: 1500px) { .prog .bar { display: none; } }
   @media (max-width: 1180px) { main { grid-template-columns: minmax(0, 1fr) 360px; } }
   @media (max-width: 1250px) { header { flex-wrap: wrap; } }
@@ -299,7 +298,6 @@
     .story .scap { font-size: 18px; } .story .sbar { padding: 10px 12px 12px; }
     .graph .gbar { padding: 8px 12px; }
     .tourbar { bottom: 10px; }
-    .zoomctl { right: 10px; bottom: 10px; }
   }
   @media (max-width: 560px) {
     .tbtn { padding: 6px 9px; font-size: 11px; letter-spacing: .06em; }
@@ -324,8 +322,7 @@
     <input id="q" type="search" placeholder="Search a file or function  ( / )" autocomplete="off" aria-label="Search">
     <ul class="results" id="results"></ul>
   </div>
-  <div class="seg" id="viewSeg" role="group" aria-label="View"><button data-mode="map">Map</button><button data-mode="beginner">Beginner</button><button data-mode="story">Story</button><button data-mode="graph">Graph</button></div>
-  <button class="tbtn beg" id="btnBeg" hidden><i></i>Beginner view</button>
+  <div class="seg" id="viewSeg" role="group" aria-label="View"><button data-mode="map">Map</button><button data-mode="story">Story</button><button data-mode="graph">Graph</button><a id="segBreak" href="lesson.html" title="Remove one step of the code and see what really happens" hidden>Break it</a></div>
   <button class="tbtn" id="btnChanges" hidden>Changes</button>
   <button class="tbtn" id="btnTours">Tours</button>
   <button class="tbtn" id="btnGloss">Glossary</button>
@@ -342,7 +339,6 @@
     <div class="story" id="story" hidden></div>
     <div class="graph" id="graph" hidden></div>
     <div class="legend" id="legend"></div>
-    <div class="zoomctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit to screen" style="font-size:11px">FIT</button></div>
     <div class="tourbar" id="tourbar" role="dialog" aria-label="Tour">
       <div class="plabel" id="tourStep"></div>
       <p id="tourText"></p>
@@ -356,6 +352,8 @@
 const M = window.MAP, N = new Map(M.nodes.map(n => [n.id, n]));
 const KIDS = new Map(); M.nodes.forEach(n => { if (n.parent) { if (!KIDS.has(n.parent)) KIDS.set(n.parent, []); KIDS.get(n.parent).push(n); } });
 const kids = id => KIDS.get(id) || [];
+// lessons (lesson.html): functions that were really run with themselves removed link to what happened
+const BREAK = new Map(); (M.lessons || []).forEach(l => l.steps.forEach(s => BREAK.has(s.node) || BREAK.set(s.node, `lesson.html#lesson=${encodeURIComponent(l.id)}&step=${s.i + 1}&mode=deleted`)));
 // indexes built once, so big codebases stay quick: who points at each box, and how many files/functions sit under each container
 const INCOMING = new Map(); M.edges.forEach(e => { if (e.kind === 'styles') return; if (!INCOMING.has(e.to)) INCOMING.set(e.to, new Set()); INCOMING.get(e.to).add(e.from); });
 const DESC = new Map(); M.nodes.forEach(n => { if (n.kind !== 'file' && n.kind !== 'fn') return; for (let q = n.parent; q; q = (N.get(q) || {}).parent) { const c = DESC.get(q) || { file: 0, fn: 0 }; c[n.kind]++; DESC.set(q, c); } });
@@ -564,7 +562,7 @@ function draw(fromPoint) {
   if (mode === 'graph') return drawGraph();
   $('#graph').hidden = true; cancelAnimationFrame(GK.raf);
   if (storyHere()) return drawStory();
-  $('#story').hidden = true; $('#svg').style.display = ''; $('.zoomctl').style.display = ''; $('#legend').style.display = '';
+  $('#story').hidden = true; $('#svg').style.display = ''; $('#legend').style.display = '';
   if (follow) return drawFollow(fromPoint);
   const v = viewFor(level.id), big = !level.id;
   const L = layout(lanesFor(level.id, v), v.wires, big); lastL = L; const ghostIds = new Set(v.ghosts.map(n => n.id));
@@ -615,7 +613,6 @@ function levelText() {
   const pl = scopeOn() && playFor(level.id); if (pl) act.push('<button class="btn play" id="btnPlay">▶ Play: ' + esc(pl.title) + '</button>');
   $('#lvAct').innerHTML = act.join('');
   if (false) $('#lvAct').innerHTML = `<span class="scopenote" style="pointer-events:auto">No story here yet. Stories so far: ${Object.entries(STORY).map(([k, v]) => `<button class="btn play" data-story="${esc(k)}">${esc(v.title)}</button>`).join(' ')}</span>`;
-  else if (!beginner && B && level.id && inScope(level.id)) $('#lvAct').innerHTML = '<span class="scopenote">Beginner view is off. Turn it on (top right) to compare.</span>';
   else if (false) {}
 }
 function legend() {
@@ -656,69 +653,27 @@ function crumbs() {
   const parts = [{ id: null, name: 'All areas' }, ...chain(level.id).reverse()];
   $('#crumbs').innerHTML = parts.map((p, i) => i === parts.length - 1 ? `<b>${esc(p.name)}</b>` : `<button data-go="${esc(p.id ?? '')}">${esc(p.name)}</button><span>›</span>`).join('');
 }
-// ---------- moving between levels with continuity ----------
-// Going in: the camera glides to the box, then dives into it and its contents grow out of it.
-// Going out: the contents shrink away and the parent opens zoomed on the box you were in, then pulls back.
-// Jumping elsewhere: out to the level both places share, then in again, one level at a time.
-let lastL = null, busy = null, pending = null;
+// ---------- moving between levels: clicking a box swaps to what is inside it (no camera zoom) ----------
+let lastL = null;
 const stageBox = () => $('#stage').getBoundingClientRect();
-let hurry = false; // set when you ask for another move during one: the rest of the current move speeds up
-const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : hurry ? ms * .15 : ms));
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-function tween(to, ms, fade) { // animate the camera (and optionally the opacity) to `to`
-  const from = { ...view }, o0 = +getComputedStyle(world).opacity || 1;
-  if (hurry) ms *= .2;
-  if (reduce || ms <= 0) { view = { ...to }; applyView(); if (fade != null) world.style.opacity = fade; return Promise.resolve(); }
+function tween(to, ms) { // glide the camera sideways to `to` (used to keep a pair of boxes on screen)
+  const from = { ...view };
+  if (reduce || ms <= 0) { view = { ...to }; applyView(); return Promise.resolve(); }
   return new Promise(res => { const t0 = performance.now(); const step = now => { const t = Math.min(1, (now - t0) / ms), e = ease(t);
     view = { k: from.k + (to.k - from.k) * e, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e }; applyView();
-    if (fade != null) world.style.opacity = o0 + (fade - o0) * e;
     t < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
 }
-function camOn(id, fill) { // camera that puts box `id` in the middle of the stage, its width filling `fill` of the stage
-  const p = lastL?.pos.get(id); if (!p) return null; const st = stageBox(), w = lastL.w, h = lastL.h;
-  const k = fill ? (st.width * fill) / w : Math.max(view.k, 0.9);
-  return { k, x: st.width / 2 - (p.x + w / 2) * k, y: (st.height + 60) / 2 - (p.y + h / 2) * k };
-}
-function shrinkCam(f) { const st = stageBox(), cx = st.width / 2, cy = (st.height + 60) / 2; return { k: view.k * f, x: cx - (cx - view.x) * f, y: cy - (cy - view.y) * f }; }
 const pathTo = id => [...chain(id).map(n => n.id).reverse()]; // root first, ending at id
-async function hopDown(child, select, quick) {
-  const t = quick ? .75 : 1;
-  sel = child; highlight();
-  const c1 = camOn(child); if (c1) { await tween(c1, 850 * t); await wait(450 * t); } // 1. glide to the box, pause on it
-  const c2 = camOn(child, .9); if (c2) await tween(c2, 750 * t, 0);    // 2. dive into it
-  level = { id: child }; sel = select ?? child; crumbs(); draw(); flashCrumb();
-  const fin = fitView('target'), st = stageBox(), cx = st.width / 2, cy = (st.height + 60) / 2;
-  view = { k: fin.k * .3, x: cx - (cx - fin.x) * .3, y: cy - (cy - fin.y) * .3 }; applyView(); // start small, where the box was
-  await tween(fin, 950 * t, 1);                                         // 3. its contents grow out of it
-}
-async function hopUp(quick) {
-  const t = quick ? .75 : 1, was = level.id, parent = N.get(was)?.parent ?? null;
-  await tween(shrinkCam(.3), 750 * t, 0);                               // 1. contents shrink away
-  level = { id: parent }; sel = was; crumbs(); draw(); flashCrumb();
-  const fin = fitView('target'), c = camOn(was, .9);                    // 2. parent opens on the box you were in
-  if (c) { view = c; applyView(); }
-  await wait(350 * t); await tween(fin, 1100 * t, 1);                   // 3. a beat on the box you left, then pull back
-}
-async function navigate(target, select) {
-  if (busy) { pending = [target, select]; hurry = true; return; }
+function navigate(target, select) {
   follow = null;
   const from = level.id ? pathTo(level.id) : [], to = target ? pathTo(target) : [];
   let common = 0; while (common < from.length && common < to.length && from[common] === to[common]) common++;
-  const ups = from.length - common, downs = to.slice(common), quick = ups + downs.length > 2;
-  if (!ups && !downs.length) { sel = select ?? target; highlight(); panel(sel); return; }
-  busy = true; endHint();
-  try {
-    if (!lastL || reduce) { level = { id: target }; sel = select ?? target; crumbs(); draw(); }
-    else {
-      for (let i = 0; i < ups; i++) await hopUp(quick);
-      for (let i = 0; i < downs.length; i++) await hopDown(downs[i], i === downs.length - 1 ? select : null, quick);
-    }
-  } finally { busy = false; world.style.opacity = 1; sel = !downs.length && ups ? from[common] : (select ?? target); highlight(); panel(keepPanel || sel); } // going up: keep the box you came from selected
-  hurry = false;
-  if (pending) { const [a, b] = pending; pending = null; navigate(a, b); }
+  const up = common < from.length && common === to.length; // going up: keep the box you came from selected
+  if (level.id !== target) { level = { id: target }; crumbs(); draw(); flashCrumb(); }
+  sel = up ? from[common] : (select ?? target); highlight(); panel(keepPanel || sel);
 }
 function flashCrumb() { const b = $('#crumbs b'); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); } }
-function endHint() {}
 function goLevel(id, select) { navigate(id, select); }
 const opens = n => n.kind === 'area' || n.kind === 'group' || (n.kind === 'file' && kids(n.id).length);
 function open(id) {
@@ -731,7 +686,7 @@ function open(id) {
 $('#crumbs').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goLevel(b.dataset.go || null, b.dataset.go || null); });
 $('#stage').addEventListener('click', e => {
   codeFocus = null;
-  if (moved || e.target.closest('.tourbar,.legend,.zoomctl')) return;
+  if (moved || e.target.closest('.tourbar,.legend')) return;
   const g = e.target.closest('.node'); if (!g) { if (!follow) { sel = level.id; highlight(); panel(level.id); } return; }
   if (follow) { if (inScope(g.dataset.id)) { follow = g.dataset.id; sel = follow; draw(); } else { follow = null; open(g.dataset.id); return; } panel(sel); return; }
   const r = g.getBoundingClientRect(), s = $('#stage').getBoundingClientRect();
@@ -739,13 +694,11 @@ $('#stage').addEventListener('click', e => {
 });
 $('#stage').addEventListener('keydown', e => { const g = e.target.closest('.node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(g.dataset.id); } });
 let drag = null, moved = false;
-$('#stage').addEventListener('pointerdown', e => { if (e.target.closest('.legend,.zoomctl,.tourbar')) return; drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; moved = false; });
+$('#stage').addEventListener('pointerdown', e => { if (e.target.closest('.legend,.tourbar')) return; drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; moved = false; });
 addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; $('#stage').classList.add('drag'); } view.x = drag.vx + dx; view.y = drag.vy + dy; applyView(); });
 addEventListener('pointerup', () => { drag = null; $('#stage').classList.remove('drag'); setTimeout(() => moved = false, 0); });
-function zoomAt(f, cx, cy) { const s = $('#stage').getBoundingClientRect(); cx ??= s.width / 2; cy ??= s.height / 2; const k = Math.min(3, Math.max(.2, view.k * f)); view.x = cx - (cx - view.x) * k / view.k; view.y = cy - (cy - view.y) * k / view.k; view.k = k; applyView(); }
-// trackpad: two fingers scroll the map, pinch (ctrl + wheel) zooms
-$('#stage').addEventListener('wheel', e => { e.preventDefault(); const s = $('#stage').getBoundingClientRect(); if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * .01), e.clientX - s.left, e.clientY - s.top); else { view.x -= e.deltaX; view.y -= e.deltaY; applyView(); } }, { passive: false });
-$('#zin').onclick = () => zoomAt(1.25); $('#zout').onclick = () => zoomAt(.8); $('#zfit').onclick = () => fitView();
+// trackpad: two fingers scroll the map (there is no zoom: click a box to see inside it)
+$('#stage').addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); view.x -= e.deltaX; view.y -= e.deltaY; applyView(); }, { passive: false });
 addEventListener('resize', () => fitView());
 
 // ---------- side panel ----------
@@ -776,6 +729,7 @@ function panel(id) {
   const act = [];
   if (opens(n) && level.id !== id) act.push(`<button class="btn pri" data-zoom="${esc(id)}">Open it</button>`);
   if (beginner && B && inScope(id) && n.kind !== 'area' && n.kind !== 'group') act.push(`<button class="btn" data-follow="${esc(id)}">${follow === id ? 'Exit follow' : 'Follow this'}</button>`);
+  if (BREAK.has(id)) act.push(`<a class="btn" href="${esc(BREAK.get(id))}">✕ What if this is removed?</a>`);
   if (n.kind === 'fn' || n.kind === 'file') act.push(`<button class="btn ${done.has(id) ? 'got' : ''}" data-done="${esc(id)}">${done.has(id) ? 'Understood' : 'I understand this'}</button>`);
   if (act.length) h += `<div class="act">${act.join('')}</div>`;
   const cvHtml = codeView(id); if (cvHtml) h += cvHtml;
@@ -863,7 +817,7 @@ $('#btnTheme').onclick = () => { const r = document.documentElement; r.dataset.t
 
 // ================= beginner layer ==================
 const B = M.beginner;
-let beginner = true; try { beginner = localStorage.getItem(NS + 'beginner') !== '0'; } catch (e) {}
+const beginner = true; // the beginner layer (jobs, wire sentences, Play, Follow, Takes in / Gives back) is always part of the map
 let follow = null;
 function inScope(id) { return !!(B && id && (B.scope.includes('*') || chain(id).some(c => B.scope.includes(c.id)))); }
 function scopeOn() { return beginner && !!B && inScope(level.id); }
@@ -986,10 +940,6 @@ document.addEventListener('click', e => {
   if (e.target.id === 'btnUnfollow') { follow = null; draw(); panel(sel); }
   if (e.target.id === 'tourAuto' && tour) { tour.paused = !tour.paused; tourStep(); }
 });
-function setBeginner(on) { beginner = on; try { localStorage.setItem(NS + 'beginner', on ? '1' : '0'); } catch (e) {} $('#btnBeg').classList.toggle('on', on); $('#btnBeg').setAttribute('aria-pressed', on); if (!on) follow = null; draw(); panel(sel); }
-$('#btnBeg').onclick = () => setBeginner(!beginner);
-$('#btnBeg').classList.toggle('on', beginner);
-if (!B) $('#btnBeg').style.display = 'none';
 
 // ================= interactive code in the side panel =================
 // Click a line: the graph points at the function it belongs to, and at the box it calls. Prev/Next walk the
@@ -1063,8 +1013,8 @@ addEventListener('keydown', e => { if (!cv || e.target.closest('input')) return;
 // Hand-written stories (explain/11-story.json) win; every other level gets a story built from its Play steps,
 // its jobs and its takes-in / gives-back text: files are buildings, functions the people working in them.
 const STORY = M.story || {};
-let mode = 'beginner'; try { mode = localStorage.getItem(NS + 'mode') || (localStorage.getItem(NS + 'beginner') === '0' ? 'map' : 'beginner'); } catch (e) {}
-let storyMode = mode === 'story'; beginner = mode !== 'map';
+let mode = 'map'; try { const m = localStorage.getItem(NS + 'mode'); if (m === 'story' || m === 'graph') mode = m; } catch (e) {} // an old 'beginner' choice is now the map
+let storyMode = mode === 'story';
 let ss = null; // { key, i, quiz }
 // area place names in config.json belong to the configured world; other worlds use the plain area name
 const TOWN = new Proxy({}, { get: (_, k) => (worldKey === CONFIG_WORLD && M.areas[k]?.place) || N.get('area:' + k)?.name || W.town });
@@ -1144,7 +1094,7 @@ function overviewStory() { // the whole codebase as a town: each area is a neigh
   return { title: `${TITLE} ${W.town}`, town: 'Everything in ' + TITLE, intro: `The whole codebase as a ${W.town.toLowerCase()}: each ${W.neighbourhood} is one area.`, cast, scenes, quiz, area: Object.keys(M.areas)[0] };
 }
 function setMode(m) {
-  mode = m; storyMode = m === 'story'; document.body.dataset.mode = m; beginner = m !== 'map'; follow = null; endTour();
+  mode = m; storyMode = m === 'story'; document.body.dataset.mode = m; follow = null; endTour();
   try { localStorage.setItem(NS + 'mode', m); } catch (e) {}
   $('#viewSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   draw(); panel(sel); levelText();
@@ -1155,7 +1105,7 @@ const stArea = st => st.area || (level.id ? areaKey(level.id) : Object.keys(M.ar
 function drawStory() {
   const st = storyFor(level.id), k = skey(level.id);
   if (ss?.key !== k) ss = { key: k, i: 0, quiz: false };
-  $('#svg').style.display = 'none'; $('.zoomctl').style.display = 'none'; $('#legend').style.display = 'none';
+  $('#svg').style.display = 'none'; $('#legend').style.display = 'none';
   const box = $('#story'); box.hidden = false; box.style.cssText = `--ac:var(--a-${stArea(st)});--at:var(--at-${stArea(st)})`;
   $('#lvKind').innerHTML = `<i style="background:var(--a-${stArea(st)})"></i>Story · ${esc(st.town)}`;
   const t = st.title.split(' '); $('#lvTitle').innerHTML = t.length > 1 ? `${esc(t.slice(0, -1).join(' '))} <span class="gchip">${esc(t.at(-1))}</span>` : `<span class="gchip">${esc(st.title)}</span>`;
@@ -1228,7 +1178,7 @@ function peekHtml(sc) {
 function drawQuiz(st) {
   const got = STARS()[ss.key] || 0;
   $('#story').innerHTML = `<div class="quiz"><div class="stars">Quiz time · <span id="starN">${got}</span> / ${st.quiz.length} stars</div>${st.quiz.map((q, qi) => `<div class="q"><b>${qi + 1}. ${esc(q.q)}</b>${q.options.map((o, oi) => `<button data-q="${qi}" data-o="${oi}">${esc(o)}</button>`).join('')}</div>`).join('')}
-    <div class="srow"><button class="btn" data-scene="0">Watch the story again</button><button class="btn" id="toBeg">See the real code (Beginner view)</button></div></div>`;
+    <div class="srow"><button class="btn" data-scene="0">Watch the story again</button><button class="btn" id="toBeg">See the real code (Map)</button></div></div>`;
   ss.right = new Set();
 }
 $('#story').addEventListener('change', e => { if (e.target.id === 'sWorld') setWorld(e.target.value); });
@@ -1240,7 +1190,7 @@ $('#story').addEventListener('click', e => {
   if (e.target.id === 'sNext') storyGo(ss.i + 1);
   if (e.target.id === 'sBack') storyGo(ss.i - 1);
   if (e.target.id === 'sAuto') { ss.auto = !ss.auto; drawScene(st); }
-  if (e.target.id === 'toBeg') setMode('beginner');
+  if (e.target.id === 'toBeg') setMode('map');
   const q = e.target.closest('[data-q]');
   if (q) { const qi = +q.dataset.q, ok = +q.dataset.o === st.quiz[qi].answer;
     q.classList.add(ok ? 'right' : 'wrong');
@@ -1253,9 +1203,9 @@ function storyPanel() {
   <p class="what">${kind === 'building' ? `Every ${W.person} here is one part of the code in ${esc(here.name)}. When one asks another for help, the code is calling a function.` : `Every ${W.building} here is a ${!here ? W.neighbourhood : 'file or group of files'}${!here ? ': a part of the project' : ''}. Click one to go inside.`}</p>
   <div class="cast">${st.cast.map(c => `<div data-k="${esc(c.key)}" class="${sc && (c.key === sc.from || c.key === sc.to) ? 'on' : ''}"><i><svg width="16" height="16" viewBox="0 0 12 12"><path d="${JOBICON[c.job] || JOBICON.worker}"/></svg></i><p><b>${esc(c.name)}</b><small>${esc(W.jobs[c.job] || '')}</small>${c.id && N.get(c.id) && !['area', 'group', 'content'].includes(N.get(c.id).kind) ? `<small>${esc(nm(c.id))}</small>` : ''}<span>"${esc(c.hello)}"</span></p></div>`).join('')}</div>
   <h3>Peek at the real code</h3><p style="font-size:14px">The line that does what the scene shows.</p><div class="peek" id="storyPeek">${sc ? peekHtml(sc) : ''}</div>
-  ${level.id ? `<div class="act"><button class="btn" id="toBeg2">See this in Beginner view</button></div>` : ''}</div>`;
+  ${level.id ? `<div class="act"><button class="btn" id="toBeg2">See this in the map</button></div>` : ''}</div>`;
 }
-$('#panel').addEventListener('click', e => { if (e.target.id === 'toBeg2') setMode('beginner'); });
+$('#panel').addEventListener('click', e => { if (e.target.id === 'toBeg2') setMode('map'); });
 $('#viewSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
 
 // ================= graph view: the whole codebase as a knowledge graph =================
@@ -1281,7 +1231,7 @@ function gkData() {
 function gkRand(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000; }
 function drawGraph() {
   cancelAnimationFrame(GK.raf);
-  ['#svg', '.zoomctl'].forEach(s => $(s).style.display = 'none'); $('#legend').style.display = 'none'; $('#story').hidden = true;
+  $('#svg').style.display = 'none'; $('#legend').style.display = 'none'; $('#story').hidden = true;
   const box = $('#graph'); box.hidden = false;
   const D = GK.data = gkData(), areas = M.nodes.filter(n => n.kind === 'area').map(n => n.id.slice(5));
   $('#lvKind').innerHTML = 'Knowledge graph';
@@ -1346,7 +1296,7 @@ function drawGraph() {
   svg.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); const s = svg.getBoundingClientRect(), cx = e.clientX - s.left, cy = e.clientY - s.top; if (e.ctrlKey || e.metaKey || !e.deltaX) { const k = Math.min(6, Math.max(.1, GK.view.k * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)))); GK.view.x = cx - (cx - GK.view.x) * k / GK.view.k; GK.view.y = cy - (cy - GK.view.y) * k / GK.view.k; GK.view.k = k; } else { GK.view.x -= e.deltaX; GK.view.y -= e.deltaY; } applyG(); }, { passive: false });
   svg.addEventListener('click', e => { e.stopPropagation(); if (moved) return; const g = e.target.closest('.gk-node'); GK.focus(g ? g.dataset.id : null); if (!g) panel(null); });
   pinch(svg, (f, cx, cy) => { const k = Math.min(6, Math.max(.1, GK.view.k * f)); GK.view.x = cx - (cx - GK.view.x) * k / GK.view.k; GK.view.y = cy - (cy - GK.view.y) * k / GK.view.k; GK.view.k = k; applyG(); });
-  svg.addEventListener('dblclick', e => { const g = e.target.closest('.gk-node'); if (!g) return; e.stopPropagation(); const id = g.dataset.id; setMode('beginner'); open(id); });
+  svg.addEventListener('dblclick', e => { const g = e.target.closest('.gk-node'); if (!g) return; e.stopPropagation(); const id = g.dataset.id; setMode('map'); open(id); });
   box.querySelector('.gbar').addEventListener('click', e => {
     e.stopPropagation();
     const gl = e.target.closest('[data-gl]'), ga = e.target.closest('[data-ga]');
@@ -1406,15 +1356,15 @@ $('#btnChanges').onclick = () => { CH.on = !CH.on; $('#btnChanges').classList.to
 
 // ================= phones and tablets =================
 $('#sheetBtn').onclick = () => { const s2 = $('#side'), on = !s2.classList.contains('full'); s2.classList.toggle('full', on); $('#sheetBtn').setAttribute('aria-expanded', on); $('#sheetBtn').textContent = on ? 'Show map' : 'Details'; };
-function pinch(el, zoom) { // two fingers zoom the map or the graph
+function pinch(el, zoom) { // two fingers zoom the knowledge graph
   const pts = new Map(); let last = 0;
   el.addEventListener('pointerdown', e => pts.set(e.pointerId, e));
   el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e); if (pts.size !== 2) return; const [a, b] = [...pts.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), r = el.getBoundingClientRect(); if (last) zoom(d / last, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top); last = d; });
   const up = e => { pts.delete(e.pointerId); if (pts.size < 2) last = 0; }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 }
-pinch($('#stage'), (f, x, y) => zoomAt(f, x, y));
 addEventListener('resize', () => { if (storyHere()) draw(); });
 
+if (M.lessons?.length) $('#segBreak').hidden = false;
 showProg(); level = { id: null }; sel = null; crumbs(); draw(); panel(null);
 </script>
 </body>

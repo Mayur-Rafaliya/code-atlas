@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Atlas Lesson</title>
+<!-- opened from the map (index.html) in the same folder; shares its theme, colours and fonts -->
+<script>(function (r) { var t = null; try { t = localStorage.getItem('code-atlas:' + location.pathname.replace(/lesson\.html$/, 'index.html') + ':theme'); } catch (e) {} r.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })(document.documentElement)</script>
+<style>
+  :root { --bg:#FFFFFF; --s1:#F8F9FA; --s2:#F1F3F5; --border:#E5E7EB; --text:#111111; --copy:#374151; --muted:#6B7280; --dim:#9CA3AF;
+    --g:#E11D48; --gt:color-mix(in srgb, #E11D48 62%, #000); --gbg:color-mix(in srgb, #E11D48 8%, var(--bg)); --gborder:color-mix(in srgb, #E11D48 38%, var(--bg)); --on-g:#FFFFFF;
+    --bad:#DC2626; --badbg:#FEF2F2; --warn:#B45309; --warnbg:#FFFBEB; --ok:#15803D; --okbg:#F0FDF4; --ans:#16A34A;
+    --font-h:system-ui, -apple-system, Segoe UI, sans-serif; --font-b:system-ui, -apple-system, Segoe UI, sans-serif; --font-m:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --shadow:0 12px 32px rgba(15,15,15,.10); color-scheme:light }
+  :root[data-theme=dark] { --bg:#0F0F10; --s1:#17181A; --s2:#1F2023; --border:#2E3034; --text:#F5F5F5; --copy:#D4D4D4; --muted:#A3A3A3; --dim:#737373;
+    --gt:#FB7185; --bad:#F87171; --badbg:#2A1215; --warn:#FBBF24; --warnbg:#1F1808; --ok:#4ADE80; --okbg:#0F2016; --ans:#4ADE80; --shadow:0 12px 32px rgba(0,0,0,.45); color-scheme:dark }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 400 15px/1.55 var(--font-b); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, [contenteditable]:focus-visible, img:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
+  header { display: flex; align-items: center; gap: 8px 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .brand { color: inherit; text-decoration: none; font: 700 16px var(--font-h); display: flex; align-items: center; gap: 8px; }
+  .brand i { width: 22px; height: 22px; border-radius: 6px; background: var(--g); display: inline-block; }
+  header .sp { flex: 1; }
+  .btn { border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 6px 12px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: var(--s1); }
+  .btn.primary { background: var(--g); border-color: var(--g); color: var(--on-g); font-weight: 600; }
+  .btn.big { padding: 11px 16px; font-size: 15px; justify-content: center; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 16px; padding: 16px; align-items: start; }
+  main > * { min-width: 0; }
+  .card { border: 1px solid var(--border); border-radius: 16px; background: var(--bg); }
+  .k { font: 500 11px var(--font-m); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); font: 500 12px var(--font-m); color: var(--copy); background: var(--s1); }
+  [contenteditable] { border-radius: 6px; }
+  [contenteditable]:hover { box-shadow: 0 0 0 1px var(--border); }
+  [contenteditable]:empty::before { content: attr(data-placeholder); color: var(--dim); }
+  .edited::after { content: "edited"; font: 500 10px var(--font-m); color: var(--gt); background: var(--gbg); border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: middle; }
+  .seg { display: flex; border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; background: var(--s1); flex-wrap: wrap; }
+  .seg button { flex: 1 1 auto; border: 0; background: none; border-radius: 7px; padding: 5px 10px; font-size: 13px; color: var(--copy); }
+  .seg button[aria-pressed=true] { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  body:not(.tech) .tech-only { display: none !important; }
+
+  .head { padding: 18px 20px 14px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; }
+  .head h1 { font: 700 28px/1.2 var(--font-h); }
+  .head p { color: var(--copy); grid-column: 1 / -1; }
+  .head .pills { display: flex; gap: 6px; align-items: start; flex-wrap: wrap; }
+  .stagewrap { margin: 0 14px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--s1); }
+  .tiles { display: flex; gap: 8px; padding: 12px 12px 0; flex-wrap: wrap; }
+  .tile { border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 7px 12px; min-width: 120px; }
+  .tile b { display: block; font: 600 15px var(--font-m); margin-top: 2px; overflow-wrap: anywhere; }
+  .tile.bad { border-color: var(--bad); } .tile.bad b { color: var(--bad); }
+  .tile.warn { border-color: var(--warn); } .tile.warn b { color: var(--warn); }
+  svg.stage { display: block; width: 100%; height: auto; }
+  .stagebar { display: flex; gap: 14px; padding: 4px 14px 12px; font: 400 12px var(--font-b); color: var(--muted); flex-wrap: wrap; align-items: center; }
+  .stagebar span { display: inline-flex; align-items: center; gap: 6px; }
+  .stagebar i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .stagebar .sp { flex: 1; }
+  .stepper { padding: 14px 18px 16px; }
+  .stepper ol { position: relative; list-style: none; padding: 0 0 4px; display: flex; overflow-x: auto; margin-top: 12px; }
+  .stepper li { flex: 1 0 88px; position: relative; text-align: center; }
+  .stepper li::before { content: ""; position: absolute; top: 15px; left: -50%; width: 100%; height: 2px; background: var(--border); z-index: 0; }
+  .stepper li:first-child::before { display: none; }
+  .stepper li.done::before, .stepper li.cur::before { background: var(--g); }
+  .stepper button { position: relative; z-index: 1; border: 0; background: none; padding: 0; display: grid; justify-items: center; gap: 6px; width: 100%; }
+  .stepper .dot { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--gborder); background: var(--bg); font: 600 12px var(--font-m); display: grid; place-items: center; color: var(--muted); }
+  .stepper .done .dot { background: var(--gbg); color: var(--gt); }
+  .stepper .cur .dot { background: var(--g); border-color: var(--g); color: var(--on-g); }
+  .stepper .lbl { font: 400 12px var(--font-b); color: var(--muted); line-height: 1.25; }
+  .stepper .cur .lbl, .stepper .part .lbl { color: var(--text); font-weight: 600; }
+  .stepper .part .dot { background: var(--pc); border-color: var(--pc); color: #fff; } .stepper .off { opacity: .4; }
+
+  aside { display: grid; gap: 16px; min-width: 0; } aside > *, dd, dl > div { min-width: 0; }
+  .step { padding: 18px 20px; display: grid; gap: 10px; }
+  .step .top { display: flex; justify-content: space-between; align-items: center; }
+  .step h2 { font: 700 22px/1.25 var(--font-h); }
+  .step .text { color: var(--copy); font-size: 16px; }
+  .dev { font: 400 13px/1.5 var(--font-m); color: var(--muted); border-left: 2px solid var(--border); padding-left: 10px; }
+  .kind { font: 600 11px var(--font-m); letter-spacing: .1em; text-transform: uppercase; border-radius: 6px; padding: 3px 8px; background: var(--warnbg); color: var(--warn); }
+  .key { border: 1px solid var(--gborder); background: var(--gbg); border-radius: 12px; padding: 10px 14px; }
+  .key .k { color: var(--gt); }
+  .fnline { font: 400 13px var(--font-m); color: var(--muted); }
+  .fnline b { color: var(--text); font-weight: 600; }
+  details summary { cursor: pointer; font: 400 13px var(--font-m); color: var(--muted); }
+  pre { font: 400 12.5px/1.5 var(--font-m); background: var(--s1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; overflow-x: auto; white-space: pre; color: var(--copy); }
+  #stage [data-node] { cursor: pointer; } #stage [data-node]:focus { outline: none; } #stage [data-node]:focus-visible rect:first-child { stroke: var(--g); }
+  .parts { list-style: none; padding: 0; display: grid; gap: 6px; } .parts button { width: 100%; text-align: left; display: flex; gap: 10px; align-items: baseline; border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 8px 12px; }
+  .parts button:hover { border-color: var(--g); } .parts b { font: 600 12px var(--font-m); color: var(--gt); min-width: 1.6em; } .parts small { color: var(--muted); display: block; }
+  .nav { display: flex; gap: 8px; } .nav .primary { flex: 1; justify-content: space-between; }
+  .hint { font: 400 11px var(--font-m); color: var(--dim); text-align: center; }
+  kbd { font: 400 11px var(--font-m); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+
+  .brk { padding: 18px 20px; display: grid; gap: 12px; }
+  .brk h3 { font: 700 18px/1.3 var(--font-h); }
+  .verdict { border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; border: 1px solid; }
+  .verdict b { font: 700 17px/1.35 var(--font-h); }
+  .verdict span { font-size: 14px; }
+  .v-ok { background: var(--okbg); border-color: color-mix(in srgb, var(--ok) 40%, transparent); color: var(--ok); }
+  .v-warn { background: var(--warnbg); border-color: color-mix(in srgb, var(--warn) 40%, transparent); color: var(--warn); }
+  .v-bad { background: var(--badbg); border-color: color-mix(in srgb, var(--bad) 40%, transparent); color: var(--bad); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  figure { margin: 0; }
+  figcaption { font: 600 12px var(--font-b); color: var(--muted); margin-bottom: 4px; }
+  .shot { width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; cursor: zoom-in; background: var(--s1); }
+  .shot.broken { border: 2px solid var(--bad); }
+  .noshot { border: 2px dashed var(--bad); border-radius: 10px; aspect-ratio: 3/2; display: grid; place-items: center; text-align: center; padding: 10px; font-size: 13px; color: var(--muted); }
+  .shotcap { font: 400 11px var(--font-m); color: var(--dim); margin-top: 4px; }
+  dl { display: grid; gap: 10px; } dt { margin-bottom: 4px; }
+  .reqs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .req { overflow-wrap: anywhere; font: 400 12px var(--font-m); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; }
+  .req.bad { border-color: var(--bad); color: var(--bad); } .req.warn { border-color: var(--warn); color: var(--warn); }
+  .note { border-left: 3px solid var(--g); padding: 2px 0 2px 12px; color: var(--copy); }
+  .foot { font: 400 12px/1.5 var(--font-b); color: var(--dim); }
+  .link { border: 0; background: none; padding: 0; color: var(--gt); text-decoration: underline; font-size: 13px; justify-self: start; }
+  dialog { border: 0; padding: 0; border-radius: 12px; max-width: 94vw; background: var(--bg); box-shadow: var(--shadow); }
+  dialog img { display: block; max-width: 94vw; max-height: 88vh; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  @media (max-width: 1000px) { main { grid-template-columns: minmax(0, 1fr); } .head { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .pair { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .envelope { display: none; } }
+</style>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html" title="Back to the map"><i aria-hidden="true"></i>← Map</a>
+  <div class="sp"></div>
+  <div class="seg" role="group" aria-label="How much detail"><button data-view="beg">Beginner</button><button data-view="tech">Technical</button></div>
+  <button class="btn" id="export" title="Download the lesson with your edits as lesson.json">Export edits</button>
+  <button class="btn" id="reset" title="Throw away your edits">Reset</button>
+  <button class="btn" id="theme" aria-label="Switch light or dark">◐</button>
+</header>
+<main>
+  <section class="card">
+    <div class="head">
+      <div><div class="k" id="where"></div><h1 contenteditable="plaintext-only" data-edit="title"></h1></div>
+      <div class="pills" id="pills"></div>
+      <p contenteditable="plaintext-only" data-edit="intro"></p>
+    </div>
+    <div class="stagewrap">
+      <div class="tiles tech-only" id="tiles"></div>
+      <svg class="stage" id="stage" viewBox="0 0 820 400" role="img" aria-label="Diagram: your browser, the shop server, the account book and the ticket box"></svg>
+      <div class="stagebar"><span><i style="background:var(--g)"></i>message going out</span><span><i style="background:var(--ans)"></i>answer coming back</span><span>Click a part to see what it does</span><span class="sp"></span>
+        <button class="btn" id="replay">↻ Replay</button><button class="btn" id="pause">❚❚ Pause</button></div>
+    </div>
+    <div class="stepper"><div class="k" style="display:flex;justify-content:space-between"><span>In this lesson</span><span id="stepof"></span></div><ol id="stepper"></ol></div>
+  </section>
+  <aside>
+    <section class="card step" id="step" aria-live="polite"></section>
+    <section class="card brk" id="brk"></section>
+  </aside>
+</main>
+<dialog id="zoom"><img alt=""></dialog>
+<script src="lessons.js"></script>
+<script>
+const LS = window.LESSONS || {}, H0 = new URLSearchParams(location.hash.slice(1));
+const LID = H0.get('lesson') in LS ? H0.get('lesson') : Object.keys(LS)[0];
+if (!LID) { document.body.innerHTML = '<p style="padding:24px">No lessons yet. <a href="index.html">Back to the map</a></p>'; throw new Error('no lessons'); }
+const L = LS[LID].lesson, C = LS[LID].captures;
+const NS = 'code-atlas:' + location.pathname.replace(/lesson\.html$/, 'index.html') + ':'; // the map's storage space, so theme and edits stay per project
+const KEY = NS + 'lesson:' + LID;
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let edits = {}; try { edits = JSON.parse(store.get(KEY)) || {}; } catch (e) {}
+const get = p => p in edits ? edits[p] : p.split('.').reduce((o, k) => o == null ? o : o[k], L) ?? '';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const $ = s => document.querySelector(s);
+
+let cur = 0, mode = 'works', scenario = 'right', paused = false, t0 = performance.now();
+let view = store.get(NS + 'lesson:view') === 'tech' ? 'tech' : 'beg';
+const MODES = { works: 'Works', deleted: 'Deleted', throws: 'Throws an error', nothing: 'Returns nothing' };
+const step = () => L.steps[cur];
+const fnOf = s => C.functions[s.fn];
+const runOf = (m, sc) => m === 'works' ? C.baseline[sc] : fnOf(step()).runs[m][sc];
+const runNow = () => runOf(mode, scenario);
+
+// ---------- plain-English results, from what was measured ----------
+function plain(r) {
+  const sc = r.screen, shown = sc.say.replace(/^Shows: /, '');
+  const see = { blank: 'The page goes blank: no form, no welcome, no words at all.', stuck: 'The button is stuck on “Signing in…”.', down: 'The browser says “This site can’t be reached”.',
+    hang: 'The page stays white and never finishes loading.', same: 'Nothing changes on screen. This step isn’t used here.', changed: `The page shows “${shown}”.` }[sc.kind];
+  const shop = { crashed: 'The shop also stops working for everyone else.', 'never started': 'The shop can’t even start, so nobody can use it.',
+    'not answering': 'The shop stops answering anyone.', running: 'Everyone else can still use the shop.' }[r.server];
+  return { see, shop, cls: sc.kind === 'same' ? 'v-ok' : sc.kind === 'changed' && r.server === 'running' ? 'v-warn' : 'v-bad' };
+}
+
+// ---------- editable text ----------
+function fillEditable(root) { root.querySelectorAll('[data-edit]').forEach(el => { el.textContent = get(el.dataset.edit); el.classList.toggle('edited', el.dataset.edit in edits); }); }
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-edit]'); if (!el) return;
+  edits[el.dataset.edit] = el.textContent; store.set(KEY, JSON.stringify(edits)); el.classList.add('edited');
+  if (el.dataset.edit.endsWith('.label')) renderStepper();
+  if (el.dataset.edit.startsWith('nodes.')) renderStage();
+});
+$('#export').onclick = () => {
+  const out = structuredClone(L);
+  for (const [p, v] of Object.entries(edits)) { const ks = p.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], out)[last] = v; }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(out, null, 1) + '\n'], { type: 'application/json' })), download: 'lesson.json' });
+  a.click(); URL.revokeObjectURL(a.href);
+};
+$('#reset').onclick = () => { if (!Object.keys(edits).length || !confirm('Throw away all your edits to this lesson?')) return; edits = {}; store.set(KEY, '{}'); renderAll(); };
+$('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; store.set(NS + 'theme', t); };
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+function paintView() { document.body.classList.toggle('tech', view === 'tech'); document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view)); }
+function setView(v) {
+  view = v; store.set(NS + 'lesson:view', v); paintView();
+  if (v === 'beg') { if (mode !== 'works') mode = 'deleted'; scenario = step().scenario || 'right'; } // beginners see one kind of break: the step removed
+  renderStep(); update();
+}
+
+// ---------- the flat diagram ----------
+const CW = 196, CH = 92; // card size
+const ICONS = {
+  screen: '<rect x="-11" y="-9" width="22" height="15" rx="2"/><path d="M-5 10h10M0 6v4"/>',
+  desk: '<rect x="-11" y="-10" width="22" height="8" rx="2"/><rect x="-11" y="1" width="22" height="8" rx="2"/><path d="M-6-6h1M-6 5h1"/>',
+  book: '<path d="M-10-9h8a3 3 0 0 1 2 1v18a3 3 0 0 0-2-1h-8zM10-9h-8a3 3 0 0 0-2 1v18a3 3 0 0 1 2-1h8z"/>',
+  ticket: '<path d="M-11-6h22v4a3 3 0 0 0 0 6v4h-22v-4a3 3 0 0 0 0-6z"/><path d="M-3-6v12" stroke-dasharray="2 2"/>',
+};
+const edge = (a, b) => { // where the line from a's centre to b's centre leaves a's card
+  const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.min((CW / 2 + 8) / Math.abs(dx || 1e-9), (CH / 2 + 8) / Math.abs(dy || 1e-9));
+  return [a[0] + dx * k, a[1] + dy * k];
+};
+const wrap = (text, max) => { const out = []; let line = ''; for (const w of text.split(' ')) { if ((line + ' ' + w).trim().length > max && line) { out.push(line); line = w; } else line = (line + ' ' + w).trim(); } return [...out, line]; };
+function bubble(x, y, text, color) {
+  const lines = wrap(text, 24), w = Math.max(...lines.map(l => l.length)) * 7.6 + 26, h = lines.length * 18 + 14;
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="var(--bg)" stroke="${color}" stroke-width="1.8"/>` +
+    lines.map((l, i) => `<text y="${(i - (lines.length - 1) / 2) * 18 + 5}" text-anchor="middle" font-family="var(--font-b)" font-size="14" fill="var(--text)">${esc(l)}</text>`).join('') + '</g>';
+}
+function card(id, n, state) {
+  const [x, y] = n.at, broken = state === 'broken', tech = view === 'tech';
+  const word = { deleted: 'removed', throws: 'breaks', nothing: 'gives back nothing' }[mode] || '';
+  const tag = `✕ this step ${word}`, tw = tag.length * 7.4 + 24;
+  const on = picked === id;
+  return `<g data-node="${id}" role="button" tabindex="0" aria-label="${esc(n.name)}: what it does" transform="translate(${x - CW / 2},${y - CH / 2})" opacity="${state === 'idle' && !on ? .45 : 1}">
+    ${on ? `<rect x="-6" y="-6" width="${CW + 12}" height="${CH + 12}" rx="18" fill="none" stroke="${n.color}" stroke-width="2"/>` : ''}
+    <rect width="${CW}" height="${CH}" rx="14" fill="var(--bg)" stroke="${broken ? 'var(--bad)' : state === 'active' ? n.color : 'var(--border)'}" stroke-width="${state === 'active' || broken ? 2.5 : 1.5}" ${broken ? 'stroke-dasharray="8 6"' : ''}/>
+    <g transform="translate(34,${CH / 2})"><circle r="21" fill="${broken ? 'var(--dim)' : n.color}"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n.icon]}</g></g>
+    <text x="66" y="${tech ? 36 : 42}" font-family="var(--font-h)" font-weight="700" font-size="16" fill="var(--text)">${esc(n.name)}</text>
+    <text x="66" y="${tech ? 56 : 62}" font-family="var(--font-b)" font-size="13" fill="var(--muted)">${esc(n.role)}</text>
+    ${tech ? `<text x="66" y="75" font-family="var(--font-m)" font-size="11" fill="var(--dim)">${esc(n.code)}</text>` : ''}
+    ${broken ? `<g transform="translate(${CW / 2},${CH + 18})"><rect x="${-tw / 2}" y="-12" width="${tw}" height="24" rx="12" fill="var(--bad)"/><text y="5" text-anchor="middle" font-family="var(--font-b)" font-weight="600" font-size="13" fill="#fff">${esc(tag)}</text></g>` : ''}
+  </g>`;
+}
+const LINKS = [['browser', 'server'], ['server', 'users'], ['server', 'sessions']]; // who talks to whom
+let lanes = []; // one envelope per lane; each lane is a list of hops [start, end, isAnswer] made in turn
+let picked = null; // a part of the app clicked in the diagram: its card replaces the step text until a step is chosen
+function renderPart(id) {
+  const n = L.nodes[id], here = L.steps.map((s, i) => [s, i]).filter(([s]) => s.node === id);
+  $('#step').innerHTML = `
+    <div class="top"><span class="k">Part of the app</span></div>
+    <h2 contenteditable="plaintext-only" data-edit="nodes.${id}.name"></h2>
+    <div class="text" contenteditable="plaintext-only" data-edit="nodes.${id}.about" data-placeholder="Describe what this part does…"></div>
+    <div class="fnline">Code: <b>${esc(n.code)}</b></div>
+    <div class="k">${here.length ? `What happens here (${here.length} step${here.length > 1 ? 's' : ''})` : 'No steps happen here'}</div>
+    <ol class="parts">${here.map(([s, i]) => `<li><button data-go="${i}"><b>${i + 1}</b><span>${esc(get(`steps.${i}.title`))}<small>${esc(get(`steps.${i}.say`))}</small></span></button></li>`).join('')}</ol>
+    <div class="nav"><button class="btn primary" id="resume">← Back to step ${cur + 1}: ${esc(get(`steps.${cur}.label`))}</button></div>`;
+  fillEditable($('#step'));
+  $('#step').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
+  $('#resume').onclick = () => pickPart(picked);
+}
+function pickPart(id) { picked = picked === id ? null : id; picked ? renderPart(id) : renderStep(); $('#stepper').style.setProperty('--pc', picked ? L.nodes[picked].color : ''); renderStage(); renderStepper(); }
+const narrow = matchMedia('(max-width: 600px)'); // phones: stack the places top to bottom so the text stays readable
+narrow.addEventListener('change', () => renderStage());
+function renderStage() {
+  const s = step(), N = Object.fromEntries(Object.entries(L.nodes).map(([k, n]) => [k, { ...n, name: get(`nodes.${k}.name`), role: get(`nodes.${k}.role`), at: narrow.matches && n.atNarrow ? n.atNarrow : n.at }]));
+  // a clicked part takes over the diagram: it and the parts it talks to light up, messages run along its lines; otherwise the current step does
+  const near = picked ? LINKS.filter(l => l.includes(picked)).map(l => l[0] === picked ? l[1] : l[0]) : [];
+  const broken = !picked && mode !== 'works', inStep = id => picked ? id === picked || near.includes(id) : [s.from, s.node, s.to].includes(id);
+  $('#stage').setAttribute('viewBox', narrow.matches ? '0 0 440 600' : '0 0 820 400');
+  let out = '<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>';
+  // the fixed lines between places, so beginners see who talks to whom
+  for (const [a, b] of LINKS) {
+    const p = edge(N[a].at, N[b].at), q = edge(N[b].at, N[a].at), on = picked ? [a, b].includes(picked) : s.from && inStep(a) && inStep(b);
+    out += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${on ? 'var(--text)' : 'var(--border)'}" stroke-width="${on ? 2.2 : 1.6}" marker-end="url(#arrow)" marker-start="url(#arrow)"/>`;
+  }
+  const centre = picked || s.node;
+  for (const [id, n] of Object.entries(N)) out += card(id, n, id === centre ? (broken ? 'broken' : 'active') : inStep(id) ? 'near' : 'idle');
+  if (picked) { // one envelope per neighbour: out to it, and the answer back
+    const [x, y] = N[picked].at; out += bubble(x, y - CH / 2 - 46, 'Talks to ' + new Intl.ListFormat('en').format(near.map(k => N[k].name.replace(/^./, c => c.toLowerCase()))), N[picked].color);
+    lanes = near.map(k => { const a = N[picked].at, b = N[k].at; return [[edge(a, b), edge(b, a), false], [edge(b, a), edge(a, b), true]]; });
+  } else {
+    const say = view === 'tech' && s.tag ? s.tag : get(`steps.${cur}.say`);
+    if (s.from && s.from !== s.node) {
+      const a = N[s.from].at, b = N[s.node].at, answer = s.from === 'server' && s.node === 'browser';
+      const flat = Math.abs(b[1] - a[1]) < 20, mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      out += bubble(mid[0] + (flat || narrow.matches ? 0 : -110), mid[1] + (flat ? -CH / 2 - 34 : 0), say, answer ? 'var(--ans)' : 'var(--g)');
+      const hop = [edge(a, b), edge(b, a), answer];
+      lanes = [s.to && s.to !== s.node && mode === 'works' ? [hop, [hop[1], hop[0], true]] : [hop]]; // the page coming back
+    } else {
+      const [x, y] = N[s.node].at; out += bubble(x, y - CH / 2 - 36, say, 'var(--g)'); lanes = [];
+    }
+  }
+  out += lanes.map(() => '<g class="envelope" opacity="0"><rect x="-11" y="-8" width="22" height="16" rx="2" fill="var(--g)" stroke="var(--text)" stroke-width="1.5"/><path d="M-11-8L0 1L11-8" fill="none" stroke="var(--text)" stroke-width="1.5"/></g>').join('');
+  $('#stage').innerHTML = out; t0 = performance.now();
+}
+function animate(now) {
+  if (!paused) document.querySelectorAll('#stage .envelope').forEach((e, n) => {
+    const hops = lanes[n], per = 1500, total = hops.length * per, t = Math.max(0, now - t0) % (total + 700), i = Math.min(hops.length - 1, Math.floor(t / per)), k = Math.min(1, (t - i * per) / per); // a frame can start just before a redraw resets t0
+    const [a, b, back] = hops[i], stop = !picked && mode !== 'works' ? .8 : 1, kk = Math.min(k, stop); // a broken step: the envelope never arrives
+    e.setAttribute('transform', `translate(${a[0] + (b[0] - a[0]) * kk},${a[1] + (b[1] - a[1]) * kk})`);
+    e.querySelector('rect').setAttribute('fill', k >= stop && stop < 1 ? 'var(--bad)' : back ? 'var(--ans)' : 'var(--g)');
+    e.setAttribute('opacity', t > total ? 0 : 1);
+  });
+  requestAnimationFrame(animate);
+}
+
+// ---------- technical tiles ----------
+const reqText = (r, method, p) => { const q = r.requests.find(x => x.method === method && x.path === p); return q ? q.result : 'not sent'; };
+const reqClass = v => /^2/.test(v) ? '' : /^4/.test(v) ? 'warn' : 'bad';
+function renderTiles() {
+  const r = runNow(), sc = r.screen, t = (k, v, cls = '') => `<div class="tile ${cls}"><span class="k">${k}</span><b>${esc(v)}</b></div>`;
+  const lg = reqText(r, 'POST', '/login'), me = reqText(r, 'GET', '/me');
+  $('#tiles').innerHTML = t('Screen', mode === 'works' ? 'normal' : ({ same: 'unchanged', blank: 'blank', stuck: 'stuck', down: 'browser error', hang: 'never loads', changed: 'changed' })[sc.kind], mode === 'works' || sc.kind === 'same' ? '' : sc.kind === 'changed' ? 'warn' : 'bad')
+    + t('Server', r.server, r.server === 'running' ? '' : 'bad') + t('POST /login', lg, lg === 'not sent' ? '' : reqClass(lg)) + t('GET /me', me, me === 'not sent' ? '' : reqClass(me));
+}
+
+// ---------- right column ----------
+function renderStep() {
+  const s = step(), F = fnOf(s), i = cur, n = L.steps.length;
+  $('#step').innerHTML = `
+    <div class="top"><span class="k">Step ${i + 1} of ${n}</span>${s.kind === 'problem' ? '<span class="kind">What if…</span>' : ''}</div>
+    <h2 contenteditable="plaintext-only" data-edit="steps.${i}.title"></h2>
+    <div class="text" contenteditable="plaintext-only" data-edit="steps.${i}.text"></div>
+    <div class="dev tech-only" contenteditable="plaintext-only" data-edit="steps.${i}.dev"></div>
+    ${get(`steps.${i}.key`) || view === 'tech' ? `<div class="key"><div class="k">Key idea</div><div contenteditable="plaintext-only" data-edit="steps.${i}.key" data-placeholder="Add a key idea…"></div></div>` : ''}
+    <div class="fnline tech-only">Function <b>${esc(F.name)}()</b> · ${esc(F.file)}:${F.line}</div>
+    <details class="tech-only"><summary>Peek at the real code</summary><pre>${esc(F.code)}</pre></details>
+    <div class="nav"><button class="btn" id="back" ${i ? '' : 'disabled'}>← Back</button>
+      <button class="btn primary" id="next">${i < n - 1 ? 'Next: ' + esc(get(`steps.${i + 1}.label`)) : 'Start again'} <span>→</span></button></div>
+    <div class="hint tech-only"><kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause</div>`;
+  fillEditable($('#step'));
+  $('#back').onclick = () => go(cur - 1); $('#next').onclick = () => go((cur + 1) % n);
+}
+const shotHtml = (r, label, broken) => r.shot
+  ? `<img class="shot ${broken ? 'broken' : ''}" src="${esc(`lessons/${LID}/${r.shot}`)}" alt="${esc(label)}: ${esc(r.screen.say)}" tabindex="0">`
+  : `<div class="noshot">No picture: the browser was still waiting for the page after ${C.waitMs / 1000} s.</div>`;
+function renderBreak() {
+  const s = step(), F = fnOf(s), r = runNow(), base = runOf('works', scenario), i = cur, broken = mode !== 'works', p = plain(r);
+  const who = scenario === 'wrong' ? 'someone typing a wrong password' : 'Asha';
+  let html;
+  if (view === 'beg') {
+    html = `<div><div class="k">What if this step is removed?</div><h3>${broken ? 'With this step removed' : 'Remove this step from the code and see what happens'}</h3></div>
+      <button class="btn big ${broken ? '' : 'primary'}" id="toggle">${broken ? '↺ Put it back' : '✕ Remove this step'}</button>
+      ${broken ? `<div class="verdict ${p.cls}"><b>${esc(p.see)}</b><span>${esc(p.shop)}</span></div>
+      <div class="pair"><figure><figcaption>Normally</figcaption>${shotHtml(base, 'Normally', false)}</figure><figure><figcaption>With this step removed</figcaption>${shotHtml(r, 'With this step removed', true)}</figure></div>
+      <div><div class="k" style="margin-bottom:4px">Why</div><div class="note" contenteditable="plaintext-only" data-edit="steps.${i}.why" data-placeholder="Add your own explanation…"></div></div>`
+      : `<figure><figcaption>What ${who} sees when everything works</figcaption>${shotHtml(base, 'What the person sees', false)}</figure>`}
+      <div class="foot">Real screenshots: the shop was actually run${broken ? ' with this step removed' : ''}, and ${who} signed in.</div>
+      <button class="link" id="more">Show technical details</button>`;
+  } else {
+    const segs = (name, opts, val) => `<div class="seg" role="group" aria-label="${name}">${Object.entries(opts).map(([k, v]) => `<button data-${name}="${k}" aria-pressed="${k === val}">${v}</button>`).join('')}</div>`;
+    const what = { deleted: `the whole ${F.name}() function was removed`, throws: `${F.name}() throws an error as soon as it runs`, nothing: `${F.name}() returns undefined` }[mode];
+    const reqs = r.requests.map(q => `<span class="req ${reqClass(q.result)}">${esc(q.method + ' ' + q.path + ' → ' + q.result)}</span>`).join('') || '<span class="req bad">no request reached the server</span>';
+    html = `<div><div class="k">If this function breaks</div><h3>${esc(F.name)}() in ${esc(F.file)}</h3></div>
+      ${segs('scenario', { right: 'Right password', wrong: 'Wrong password' }, scenario)}
+      ${segs('mode', MODES, mode)}
+      <div class="verdict ${broken ? p.cls : 'v-ok'}"><b>${esc(broken ? r.screen.say : 'Working normally')}</b><span>${broken ? esc(p.shop) : 'Pick a way to break it.'}</span></div>
+      <div>${shotHtml(r, 'Browser', broken)}<div class="shotcap">Real screenshot, ${C.waitMs / 1000} s after pressing Sign in${broken ? ', with ' + esc(what) : ''}.</div></div>
+      <dl><div><dt class="k">Requests</dt><dd class="reqs">${reqs}</dd></div>
+        ${r.console.length ? `<div><dt class="k">Browser console</dt><dd><pre>${esc(r.console.join('\n'))}</pre></dd></div>` : ''}
+        ${r.serverLog ? `<div><dt class="k">Server terminal</dt><dd><pre>${esc(r.serverLog)}</pre></dd></div>` : ''}</dl>
+      ${mode === 'deleted' ? `<div><div class="k" style="margin-bottom:4px">Why</div><div class="note" contenteditable="plaintext-only" data-edit="steps.${i}.why"></div></div>` : ''}
+      ${mode === 'throws' ? `<div class="foot">“${esc(F.name)} broke (test)” is the test's own message; a real bug prints its own, with the same screen and server outcome.</div>` : ''}
+      <div class="foot">Measured: real server, real Chrome, this code with one change, logging in as ${esc(C.scenarios[scenario].email)} with the ${scenario} password. Other inputs can fail differently. Measured ${esc(C.measuredAt.slice(0, 10))}.</div>`;
+  }
+  $('#brk').innerHTML = html; fillEditable($('#brk'));
+  $('#toggle') && ($('#toggle').onclick = () => { mode = broken ? 'works' : 'deleted'; update(); });
+  $('#more') && ($('#more').onclick = () => setView('tech'));
+  $('#brk').querySelectorAll('[data-scenario]').forEach(b => b.onclick = () => { scenario = b.dataset.scenario; update(); });
+  $('#brk').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; update(); });
+  $('#brk').querySelectorAll('.shot').forEach(img => img.onclick = img.onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; $('#zoom img').src = img.src; $('#zoom img').alt = img.alt; $('#zoom').showModal(); });
+}
+$('#zoom').onclick = () => $('#zoom').close();
+function renderStepper() {
+  $('#stepof').textContent = `Step ${cur + 1} of ${L.steps.length}`;
+  $('#stepper').innerHTML = L.steps.map((s, i) => `<li class="${picked ? (s.node === picked ? 'part' : 'off') : i < cur ? 'done' : i === cur ? 'cur' : ''}"><button data-go="${i}" aria-current="${i === cur ? 'step' : 'false'}"><span class="dot">${i + 1}</span><span class="lbl">${esc(get(`steps.${i}.label`))}</span></button></li>`).join('');
+  $('#stepper').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
+  const ol = $('#stepper'), li = ol.querySelector(picked ? '.part' : '.cur'); if (li) ol.scrollLeft = li.offsetLeft - ol.clientWidth / 2 + li.offsetWidth / 2; // sideways only, never move the page
+}
+function update() { renderStage(); renderTiles(); renderBreak(); }
+function go(i) { if (i < 0 || i >= L.steps.length) return; cur = i; picked = null; mode = 'works'; scenario = step().scenario || 'right'; renderStep(); renderStepper(); update(); }
+function renderAll() {
+  $('#where').textContent = `${L.area} · Lesson`;
+  $('#pills').innerHTML = `<span class="pill">◷ ${L.minutes} min</span><span class="pill">${esc(L.level)}</span><span class="pill">${L.steps.length} steps</span>`;
+  fillEditable(document.querySelector('.head')); go(cur);
+}
+$('#stage').addEventListener('click', e => { const g = e.target.closest('[data-node]'); if (g) pickPart(g.dataset.node); });
+$('#stage').addEventListener('keydown', e => { const g = e.target.closest('[data-node]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); pickPart(g.dataset.node); $(`#stage [data-node="${g.dataset.node}"]`)?.focus(); } });
+$('#replay').onclick = () => { t0 = performance.now(); };
+$('#pause').onclick = () => { paused = !paused; $('#pause').textContent = paused ? '▶ Play' : '❚❚ Pause'; };
+document.addEventListener('keydown', e => {
+  if (e.target.closest('[contenteditable], input, textarea') || e.metaKey || e.ctrlKey) return;
+  if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1);
+  else if (e.key === 'r' || e.key === 'R') $('#replay').click(); else if (e.key === ' ') { e.preventDefault(); $('#pause').click(); }
+});
+// a link can open one step and one failure: #step=14&mode=deleted&scenario=right&view=tech
+cur = Math.min(L.steps.length, Math.max(1, +H0.get('step') || 1)) - 1;
+if (['beg', 'tech'].includes(H0.get('view'))) view = H0.get('view');
+paintView(); renderAll();
+if (MODES[H0.get('mode')]) mode = view === 'beg' && H0.get('mode') !== 'works' ? 'deleted' : H0.get('mode');
+if (H0.get('scenario') in C.scenarios) scenario = H0.get('scenario');
+update(); requestAnimationFrame(animate);
+</script>
+</body>
+</html>

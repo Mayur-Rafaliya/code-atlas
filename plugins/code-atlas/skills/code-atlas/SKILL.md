@@ -1,14 +1,13 @@
 ---
 name: code-atlas
-description: Turn any codebase, in any programming language, into a private, visual, beginner-friendly website that explains how the code works. It shows a zoomable map of areas, folders, files and functions with plain-English explanations, wires showing who calls whom, step-by-step "Play" walkthroughs, clickable code that points into the map, a Beginner view with jobs and inputs/outputs, a Story view that retells the code as a town (or any world) with characters, scenes and quizzes, and a knowledge-graph view of every file and function and how they connect (exportable as JSON and GraphML). Use this skill whenever someone wants to understand, learn, explore, onboard onto, visualise, map or explain a codebase or repository ("help me understand this repo", "explain this project visually", "make a map of my code", "I'm new to this codebase", "how does this app work", "show me how my code connects", "knowledge graph of my code"), even if they don't say "map" or "skill".
+description: Turn any codebase, in any programming language, into a private, visual, beginner-friendly website that explains how the code works. It shows a map of areas, folders, files and functions (click a box to see inside it) with plain-English explanations, wires showing who calls whom, step-by-step "Play" walkthroughs, clickable code that points into the map, jobs and inputs/outputs on every box, a Story view that retells the code as a town (or any world) with characters, scenes and quizzes, and a knowledge-graph view of every file and function and how they connect (exportable as JSON and GraphML). Use this skill whenever someone wants to understand, learn, explore, onboard onto, visualise, map or explain a codebase or repository ("help me understand this repo", "explain this project visually", "make a map of my code", "I'm new to this codebase", "how does this app work", "show me how my code connects", "knowledge graph of my code"), even if they don't say "map" or "skill".
 ---
 
 # Code Atlas
 
-Builds a local website (`code-atlas/index.html`) that explains a codebase visually. One person learns from it in a browser: an overview of areas, then folders, files and functions, each with a plain-English explanation and the real code. It has three views:
+Builds a local website (`code-atlas/index.html`) that explains a codebase visually. One person learns from it in a browser: an overview of areas, then folders, files and functions, each with a plain-English explanation and the real code. It has these views:
 
-- **Map:** boxes and wires.
-- **Beginner:** the same map with job badges (Boss, Worker, Helper, Ingredients, Decoration), wires that say what happens, Takes in → Does → Gives back, Play and Follow.
+- **Map:** boxes and wires, with job badges (Boss, Worker, Helper, Ingredients, Decoration), wires that say what happens, Takes in → Does → Gives back, Play and Follow.
 - **Story:** the code retold as a town, restaurant, space station, school or a world the user names, with characters, scenes, a code peek and a quiz. The reader picks the world from a menu.
 
 Every view works on phones and tablets: the details panel becomes a sheet under the map. Explanations have three levels (Simple, Normal, Technical; see `kid` and `dev` in `references/explain-format.md`). A **Changes** button lights up everything changed since the last commit, or not committed yet, with the changed lines.
@@ -65,6 +64,7 @@ Run the scripts with the skill folder as `$SKILL` (the folder this file is in).
 - `scripts/scan.mjs`: reads code in any language and writes `data.js`, theme CSS and fonts, plus `graph.json` and `graph.graphml` (nodes, and edges of kind calls, imports, runs, reads, opens, shows, uses and contains).
 - `scripts/install-hook.mjs`: optional post-commit rescan.
 - `assets/viewer.html`: the website, copied to `code-atlas/index.html`.
+- `assets/lesson.html`: the "Break it" lesson page, copied to `code-atlas/lesson.html`. It shows lessons from `code-atlas/lessons/<id>/` (`lesson.json` plus `captures.json` and `shots/`, measured by really running the app with each function removed). For now the only lesson is the demo login in `demo/lessons/shop-login`; never write a lesson whose results were not measured.
 - `references/config.md`: `config.json` and `theme.json` fields, and per-language notes.
 - `references/explain-format.md`: explanation, tour, glossary, beginner and story file formats.
 - `references/writing.md`: how to write explanations, Play steps and stories that a beginner can follow.

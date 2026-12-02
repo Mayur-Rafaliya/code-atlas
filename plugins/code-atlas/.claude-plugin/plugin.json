@@ -1,7 +1,7 @@
 {
   "name": "code-atlas",
   "version": "1.0.0",
-  "description": "Map any codebase, in any language: zoomable map, plain-English explanations, Beginner and Story views, and a knowledge graph of how everything connects.",
+  "description": "Map any codebase, in any language: clickable map, plain-English explanations, a Story view, and a knowledge graph of how everything connects.",
   "license": "MIT",
   "keywords": [
     "codebase",

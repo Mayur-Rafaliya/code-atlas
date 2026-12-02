@@ -1,6 +1,6 @@
 # Writing for someone who has never coded
 
-The reader is new to this codebase and maybe to coding. They learn by zooming in and out, pressing Play, and reading one box at a time. Every sentence should leave them knowing something true and specific that they didn't know before.
+The reader is new to this codebase and maybe to coding. They learn by clicking into boxes and back out, pressing Play, and reading one box at a time. Every sentence should leave them knowing something true and specific that they didn't know before.
 
 ## Read before you write
 

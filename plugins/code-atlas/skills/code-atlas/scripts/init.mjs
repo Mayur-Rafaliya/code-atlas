@@ -4,7 +4,7 @@
 //
 //   node init.mjs [--root <repo>] [--out <dir>] [--force]
 //
-// Never overwrites config.json, theme.json or explain/ unless --force. Always refreshes index.html (the viewer).
+// Never overwrites config.json, theme.json or explain/ unless --force. Always refreshes index.html (the viewer) and lesson.html.
 // Adds the output folder to .git/info/exclude so it is never committed (it contains copies of the code).
 import fs from 'fs';
 import path from 'path';
@@ -19,6 +19,7 @@ const OUT = path.resolve(arg('--out', path.join(ROOT, 'code-atlas')));
 const force = process.argv.includes('--force');
 fs.mkdirSync(path.join(OUT, 'explain'), { recursive: true });
 fs.copyFileSync(path.join(HERE, '../assets/viewer.html'), path.join(OUT, 'index.html'));
+fs.copyFileSync(path.join(HERE, '../assets/lesson.html'), path.join(OUT, 'lesson.html'));
 
 // keep it out of git: local exclude, nothing to commit
 const git = gitTop(ROOT);

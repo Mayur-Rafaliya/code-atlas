@@ -227,6 +227,11 @@ function resolveImport(from, spec) {
   }
   if (/^\.+\w/.test(s)) { const up = s.match(/^\.+/)[0].length; let d = path.posix.dirname(from); for (let i = 1; i < up; i++) d = path.posix.dirname(d); s = path.posix.join(d, s.slice(up).replace(/\./g, '/')); const hit = filesNoExt.get(s); return hit ? [hit] : []; }
   s = s.replace(/^[@~]\//, '').replace(/\\|::/g, '/').replace(/^\//, '');
+  if (!resolved.has(s)) resolved.set(s, resolveName(s));
+  return resolved.get(s);
+}
+const resolved = new Map(); // a package or module name resolves the same from every file: search the repo once per name
+function resolveName(s) {
   const dotted = /^[\w]+(\.[\w]+)+$/.test(s) && !/\.(js|ts|py|go|rb|css|sh|php|h|hpp)$/.test(s) ? s.replace(/\./g, '/') : s;
   for (const cand of [dotted, s]) {
     const noext = cand.replace(/\.(js|jsx|ts|tsx|mjs|cjs|vue|svelte|astro|py|rb|go|php|h|hpp|css|scss|sh)$/, '');
@@ -339,6 +344,7 @@ for (const f of codeFiles) {
     if (!fn.top && !fn.cls && fn.short.length >= 3 && !COMMON.has(fn.short)) { if (!globalByName.has(fn.short)) globalByName.set(fn.short, []); globalByName.get(fn.short).push(fn.id); }
   }
 }
+const byStem = new Map(); for (const f of codeFiles) { const b = path.posix.basename(f).replace(/\.\w+$/, ''); if (!byStem.has(b)) byStem.set(b, []); byStem.get(b).push(f); } // component name -> its files
 const pkgScripts = scanned['package.json'] ? Object.fromEntries(scanned['package.json'].fns.map(x => [x.short, x.id])) : {};
 for (const f of codeFiles) {
   const s = scanned[f], local = new Map(); s.fns.forEach(fn => { if (!local.has(fn.short)) local.set(fn.short, fn.id); });
@@ -351,7 +357,7 @@ for (const f of codeFiles) {
     if (inImported.length === 1) addEdge(fn.id, inImported[0], 'calls');
     else if (g.length === 1 && g[0].split('#')[0] !== f) addEdge(fn.id, g[0], 'calls', true); // only one function in the repo has this name
   }
-  if (s.uses.size) for (const tag of s.uses) { const hits = codeFiles.filter(x => path.posix.basename(x).replace(/\.\w+$/, '') === tag && (imported.has(x) || !imported.size)); if (hits.length === 1) addEdge(f, hits[0], 'shows'); }
+  if (s.uses.size) for (const tag of s.uses) { const hits = (byStem.get(tag) || []).filter(x => imported.has(x) || !imported.size); if (hits.length === 1) addEdge(f, hits[0], 'shows'); }
 }
 // scripts that start other scripts: file names on lines that really run something
 const byBase = new Map(); for (const f of codeFiles) { const b = path.posix.basename(f); byBase.set(b, byBase.has(b) ? null : f); }
@@ -440,9 +446,24 @@ try {
   const head = g(['log', '-1', '--format=%h%x00%s']).trim().split('\0');
   if (Object.keys(files).length) changes = dirty.length ? { label: 'not committed yet', files, fns } : { label: 'the last commit (' + head[0] + ')', subject: head[1], files, fns };
 } catch {} // not a git repo, or no commits yet
+// ---------- 8. lessons: <out>/lessons/<id>/lesson.json + captures.json (results measured by really running the app with one function removed) ----------
+const lessons = [], LDIR = path.join(OUT, 'lessons'), LJS = {};
+for (const id of fs.existsSync(LDIR) ? fs.readdirSync(LDIR).sort() : []) {
+  const dir = path.join(LDIR, id); if (!fs.existsSync(path.join(dir, 'lesson.json'))) continue;
+  try {
+    const lesson = JSON.parse(fs.readFileSync(path.join(dir, 'lesson.json'), 'utf8')), captures = JSON.parse(fs.readFileSync(path.join(dir, 'captures.json'), 'utf8'));
+    const steps = lesson.steps.map((st, i) => {
+      if (!captures.functions[st.fn]) warnings.push(`lessons/${id}: step "${st.title}" names ${st.fn}, which was not measured (run its capture again)`);
+      const node = (lesson.root || '') + st.fn; if (!nodes.has(node)) { warnings.push(`lessons/${id}: step "${st.title}" points at missing box "${node}"`); return null; }
+      return { i, node };
+    }).filter(Boolean);
+    lessons.push({ id, title: lesson.title, steps }); LJS[id] = { lesson, captures };
+  } catch (e) { warnings.push(`lessons/${id}: ${e.message}`); }
+}
+fs.writeFileSync(path.join(OUT, 'lessons.js'), 'window.LESSONS = ' + JSON.stringify(LJS).replace(/</g, '\\u003c') + ';\n'); // captured page text must not close the script tag
 const meta = { title: CFG.title || path.basename(ROOT), id: hash(ROOT), at, parsers: { typescript: !!ts, python: !!PYTHON }, world: CFG.world || { pack: 'town' }, depth: CFG.depth || 'normal' };
 const areaMeta = Object.fromEntries(areaList.map(a => [a.id, { color: a.color || '#94A3B8', icon: a.icon || 'box', place: a.place || a.name }]));
-fs.writeFileSync(path.join(OUT, 'data.js'), 'window.MAP = ' + JSON.stringify({ meta, counts, areas: areaMeta, lanes: CFG.lanes || null, nodes: [...nodes.values()], edges: dedup, tours: explain.tours, changes, glossary: explain.glossary, beginner: explain.beginner, story: explain.story, notCovered, skipped }).replace(/<\/script/gi, '<\\/script') + ';\n');
+fs.writeFileSync(path.join(OUT, 'data.js'), 'window.MAP = ' + JSON.stringify({ meta, counts, areas: areaMeta, lanes: CFG.lanes || null, nodes: [...nodes.values()], edges: dedup, tours: explain.tours, changes, glossary: explain.glossary, beginner: explain.beginner, story: explain.story, lessons, notCovered, skipped }).replace(/<\/script/gi, '<\\/script') + ';\n');
 // the same map as a knowledge graph, for other tools: graph.json (nodes + edges) and graph.graphml (Gephi, yEd, Cytoscape)
 {
   const areaIdOf = n => { let p = n; while (p && p.kind !== 'area') p = nodes.get(p.parent); return p ? p.id.slice(5) : null; };

@@ -27,6 +27,7 @@ const run = (script, ...args) => execFileSync(process.execPath, [path.join(SKILL
 const init = JSON.parse(run('init.mjs'));
 assert.equal(init.brand.accent, '#E11D48', 'brand colour read from web/src/styles.css');
 fs.copyFileSync(path.join(SKILL, 'examples/explain-example.json'), path.join(tmp, 'code-atlas/explain/10-api.json'));
+fs.cpSync(path.join(HERE, '../demo/lessons/shop-login'), path.join(tmp, 'code-atlas/lessons/shop-login'), { recursive: true }); // the measured login lesson
 const out = run('scan.mjs', '--stamp', ...process.argv.slice(2));
 console.log(out.trim());
 
@@ -41,7 +42,7 @@ assert.ok(!fs.existsSync(path.join(tmp, 'node_modules/typescript/RAN')), 'a Type
 assert.ok(!fs.readFileSync(path.join(tmp, 'code-atlas/data.js'), 'utf8').includes('OUTSIDE-SECRET') && !M.nodes.some(n => n.id === 'scripts/linked.py'), 'a symlink pointing outside the repo is not read');
 assert.ok(M.nodes.some(n => n.id === 'scripts/odd "name".py'), 'unusual file names are read');
 fs.rmSync(outside);
-assert.equal(M.counts.files, 15, '15 code files (the demo plus the odd name)');
+assert.equal(M.counts.files, 20, '20 code files (the demo plus the odd name)');
 assert.ok(!M.nodes.some(n => n.id.includes('.env')), 'secrets are excluded');
 assert.ok(M.notCovered.length === 0, 'every code file is on the map');
 for (const [file, want] of Object.entries({
@@ -52,6 +53,8 @@ for (const [file, want] of Object.entries({
   'engine/src/lib.rs': ['discounted', 'apply'],
   'scripts/report.py': ['load', 'summarize', 'show'],
   'web/src/format.js': ['formatCount'],
+  'auth/server.mjs': ['handleLogin', 'handleMe', 'sendJson'],
+  'auth/users.mjs': ['findUser', 'checkPassword'],
 })) for (const w of want) assert.ok(fns(file).includes(w), `${file} has ${w}`);
 assert.ok(wire('api/handlers/orders.go#ListOrders', 'api/handlers/orders.go#loadOrders'), 'Go call inside a file');
 assert.ok(wire('api/handlers/orders.go#ListOrders', 'api/handlers/orders.go#formatOrder'), 'a call nested inside another call');
@@ -82,5 +85,9 @@ git('commit', '-qam', 'tweak');
 run('scan.mjs', ...process.argv.slice(2));
 new Function('window', fs.readFileSync(path.join(tmp, 'code-atlas/data.js'), 'utf8'))(global.window);
 assert.ok(global.window.MAP.changes.label.startsWith('the last commit') && global.window.MAP.changes.subject === 'tweak', 'a clean tree shows the last commit');
+const lesson = JSON.parse(fs.readFileSync(path.join(HERE, '../demo/lessons/shop-login/lesson.json'), 'utf8'));
+assert.equal(M.lessons?.[0]?.steps.length, lesson.steps.length, 'every lesson step points at a function on the map');
+assert.ok(M.lessons[0].steps.every(st => M.nodes.find(n => n.id === st.node)?.kind === 'fn'), 'lesson steps are functions');
+assert.ok(fs.existsSync(path.join(tmp, 'code-atlas/lesson.html')) && fs.readFileSync(path.join(tmp, 'code-atlas/lessons.js'), 'utf8').includes('window.LESSONS'), 'lesson page and data written');
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('smoke test passed');

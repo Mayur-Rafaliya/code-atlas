@@ -1,0 +1,2908 @@
+{
+ "measuredAt": "2026-11-29T16:34:21.745Z",
+ "waitMs": 3000,
+ "scenarios": {
+  "right": {
+   "email": "asha@shop.test",
+   "password": "let-me-in"
+  },
+  "wrong": {
+   "email": "asha@shop.test",
+   "password": "wrong-password"
+  }
+ },
+ "functions": {
+  "server.mjs#handleLogin": {
+   "file": "server.mjs",
+   "name": "handleLogin",
+   "line": 19,
+   "code": "async function handleLogin(req, res) {\n  try {\n    const { email, password } = JSON.parse(await readBody(req));\n    const user = findUser(email);\n    if (!user || !checkPassword(user, password)) return sendJson(res, 401, { error: 'Wrong email or password' });\n    const token = createSession(user.id);\n    res.setHeader('Set-Cookie', `sid=${token}; HttpOnly; SameSite=Lax; Path=/`);\n    sendJson(res, 200, { ok: true });\n  } catch (err) {\n    console.error(err);\n    sendJson(res, 500, { error: 'Something went wrong' });\n  }\n}",
+   "runs": {
+    "deleted": {
+     "right": {
+      "server": "crashed",
+      "serverLog": "GET / 200\nGET /app.js 200\nserver.mjs:13\n  if (req.method === 'POST' && req.url === '/login') return handleLogin(req, res);\n                                                     ^\nReferenceError: handleLogin is not defined",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [
+       "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+       "TypeError: Failed to fetch"
+      ],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "wrong": {
+      "server": "crashed",
+      "serverLog": "GET / 200\nGET /app.js 200\nserver.mjs:13\n  if (req.method === 'POST' && req.url === '/login') return handleLogin(req, res);\n                                                     ^\nReferenceError: handleLogin is not defined",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [
+       "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+       "TypeError: Failed to fetch"
+      ],
+      "shot": "shots/333b79e099e0.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    },
+    "throws": {
+     "wrong": {
+      "server": "crashed",
+      "serverLog": "GET / 200\nGET /app.js 200\nserver.mjs:19\nasync function handleLogin(req, res) { throw new Error('handleLogin broke (test)'); }\n                                             ^\nError: handleLogin broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [
+       "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+       "TypeError: Failed to fetch"
+      ],
+      "shot": "shots/333b79e099e0.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "right": {
+      "server": "crashed",
+      "serverLog": "GET / 200\nGET /app.js 200\nserver.mjs:19\nasync function handleLogin(req, res) { throw new Error('handleLogin broke (test)'); }\n                                             ^\nError: handleLogin broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [
+       "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+       "TypeError: Failed to fetch"
+      ],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    },
+    "nothing": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "no answer yet"
+       }
+      ],
+      "console": [],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "no answer yet"
+       }
+      ],
+      "console": [],
+      "shot": "shots/333b79e099e0.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    }
+   }
+  },
+  "server.mjs#handleMe": {
+   "file": "server.mjs",
+   "name": "handleMe",
+   "line": 33,
+   "code": "function handleMe(req, res) {\n  const user = userById(readSession(req.headers.cookie));\n  if (!user) return sendJson(res, 401, { error: 'Not signed in' });\n  sendJson(res, 200, { name: user.name, email: user.email });\n}",
+   "runs": {
+    "deleted": {
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     },
+     "right": {
+      "server": "crashed",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nserver.mjs:14\n  if (req.method === 'GET' && req.url === '/me') return handleMe(req, res);\n                                                 ^\nReferenceError: handleMe is not defined",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [
+       "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+       "TypeError: Failed to fetch"
+      ],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    },
+    "throws": {
+     "right": {
+      "server": "crashed",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nserver.mjs:33\nfunction handleMe(req, res) { throw new Error('handleMe broke (test)'); }\n                              ^\nError: handleMe broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [
+       "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+       "TypeError: Failed to fetch"
+      ],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    },
+    "nothing": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "no answer yet"
+       }
+      ],
+      "console": [],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    }
+   }
+  },
+  "server.mjs#readBody": {
+   "file": "server.mjs",
+   "name": "readBody",
+   "line": 39,
+   "code": "function readBody(req) {\n  return new Promise((resolve, reject) => {\n    let body = '';\n    req.on('data', chunk => { body += chunk; if (body.length > 10000) reject(new Error('Body too large')); });\n    req.on('end', () => resolve(body));\n    req.on('error', reject);\n  });\n}",
+   "runs": {
+    "deleted": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 500\nReferenceError: readBody is not defined",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSomething went wrong\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "500"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "shot": "shots/418f9276cbe6.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Something went wrong"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 500\nReferenceError: readBody is not defined",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSomething went wrong\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "500"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "shot": "shots/88d2cbe0e147.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Something went wrong"
+      }
+     }
+    },
+    "throws": {
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 500\nError: readBody broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSomething went wrong\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "500"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "shot": "shots/88d2cbe0e147.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Something went wrong"
+      }
+     },
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 500\nError: readBody broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSomething went wrong\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "500"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "shot": "shots/418f9276cbe6.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Something went wrong"
+      }
+     }
+    },
+    "nothing": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 500\nSyntaxError: \"undefined\" is not valid JSON",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSomething went wrong\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "500"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "shot": "shots/418f9276cbe6.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Something went wrong"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 500\nSyntaxError: \"undefined\" is not valid JSON",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSomething went wrong\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "500"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "shot": "shots/88d2cbe0e147.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Something went wrong"
+      }
+     }
+    }
+   }
+  },
+  "server.mjs#sendJson": {
+   "file": "server.mjs",
+   "name": "sendJson",
+   "line": 48,
+   "code": "function sendJson(res, status, data) {\n  res.writeHead(status, { 'Content-Type': 'application/json' });\n  res.end(JSON.stringify(data));\n}",
+   "runs": {
+    "deleted": {
+     "right": {
+      "server": "crashed",
+      "serverLog": "GET / 200\nGET /app.js 200\nserver.mjs:15\n  sendJson(res, 404, { error: 'Not found' });\n  ^\nReferenceError: sendJson is not defined",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [
+       "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+       "TypeError: Failed to fetch"
+      ],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "wrong": {
+      "server": "crashed",
+      "serverLog": "GET / 200\nGET /app.js 200\nserver.mjs:15\n  sendJson(res, 404, { error: 'Not found' });\n  ^\nReferenceError: sendJson is not defined",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [
+       "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+       "TypeError: Failed to fetch"
+      ],
+      "shot": "shots/333b79e099e0.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    },
+    "throws": {
+     "wrong": {
+      "server": "crashed",
+      "serverLog": "GET / 200\nGET /app.js 200\nserver.mjs:48\nfunction sendJson(res, status, data) { throw new Error('sendJson broke (test)'); }\n                                       ^\nError: sendJson broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [
+       "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+       "TypeError: Failed to fetch"
+      ],
+      "shot": "shots/333b79e099e0.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "right": {
+      "server": "crashed",
+      "serverLog": "GET / 200\nGET /app.js 200\nserver.mjs:48\nfunction sendJson(res, status, data) { throw new Error('sendJson broke (test)'); }\n                                       ^\nError: sendJson broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [
+       "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+       "TypeError: Failed to fetch"
+      ],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    },
+    "nothing": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "no answer yet"
+       }
+      ],
+      "console": [],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "no answer yet"
+       }
+      ],
+      "console": [],
+      "shot": "shots/333b79e099e0.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    }
+   }
+  },
+  "server.mjs#sendFile": {
+   "file": "server.mjs",
+   "name": "sendFile",
+   "line": 53,
+   "code": "function sendFile(res, name, type) {\n  res.writeHead(200, { 'Content-Type': type });\n  res.end(fs.readFileSync(new URL(name, PUBLIC)));\n}",
+   "runs": {
+    "deleted": {
+     "right": {
+      "server": "crashed",
+      "serverLog": "server.mjs:11\n  if (req.method === 'GET' && req.url === '/') return sendFile(res, 'login.html', 'text/html');\n                                               ^\nReferenceError: sendFile is not defined",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     },
+     "wrong": {
+      "server": "crashed",
+      "serverLog": "server.mjs:11\n  if (req.method === 'GET' && req.url === '/') return sendFile(res, 'login.html', 'text/html');\n                                               ^\nReferenceError: sendFile is not defined",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     }
+    },
+    "throws": {
+     "wrong": {
+      "server": "crashed",
+      "serverLog": "server.mjs:53\nfunction sendFile(res, name, type) { throw new Error('sendFile broke (test)'); }\n                                     ^\nError: sendFile broke (test)",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     },
+     "right": {
+      "server": "crashed",
+      "serverLog": "server.mjs:53\nfunction sendFile(res, name, type) { throw new Error('sendFile broke (test)'); }\n                                     ^\nError: sendFile broke (test)",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     }
+    },
+    "nothing": {
+     "wrong": {
+      "server": "not answering",
+      "serverLog": "",
+      "pressed": false,
+      "before": "",
+      "text": "",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "no answer yet"
+       }
+      ],
+      "console": [],
+      "shot": "shots/4734bcb42493.jpg",
+      "screen": {
+       "kind": "hang",
+       "say": "Blank page that never finishes loading"
+      }
+     },
+     "right": {
+      "server": "not answering",
+      "serverLog": "",
+      "pressed": false,
+      "before": "",
+      "text": "",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "no answer yet"
+       }
+      ],
+      "console": [],
+      "shot": "shots/4734bcb42493.jpg",
+      "screen": {
+       "kind": "hang",
+       "say": "Blank page that never finishes loading"
+      }
+     }
+    }
+   }
+  },
+  "users.mjs#findUser": {
+   "file": "users.mjs",
+   "name": "findUser",
+   "line": 6,
+   "code": "export function findUser(email) {\n  return USERS.find(u => u.email === String(email).trim().toLowerCase());\n}",
+   "runs": {
+    "deleted": {
+     "wrong": {
+      "server": "never started",
+      "serverLog": "server.mjs:3\nimport { findUser, checkPassword, userById } from './users.mjs';\n         ^^^^^^^^\nSyntaxError: The requested module './users.mjs' does not provide an export named 'findUser'",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     },
+     "right": {
+      "server": "never started",
+      "serverLog": "server.mjs:3\nimport { findUser, checkPassword, userById } from './users.mjs';\n         ^^^^^^^^\nSyntaxError: The requested module './users.mjs' does not provide an export named 'findUser'",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     }
+    },
+    "throws": {
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 500\nError: findUser broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSomething went wrong\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "500"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "shot": "shots/88d2cbe0e147.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Something went wrong"
+      }
+     },
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 500\nError: findUser broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSomething went wrong\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "500"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "shot": "shots/418f9276cbe6.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Something went wrong"
+      }
+     }
+    },
+    "nothing": {
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     },
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/29815e0f4082.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Wrong email or password"
+      }
+     }
+    }
+   }
+  },
+  "users.mjs#checkPassword": {
+   "file": "users.mjs",
+   "name": "checkPassword",
+   "line": 10,
+   "code": "export function checkPassword(user, password) {\n  const given = scryptSync(String(password), user.salt, 32);\n  return timingSafeEqual(given, Buffer.from(user.hash, 'hex'));\n}",
+   "runs": {
+    "deleted": {
+     "wrong": {
+      "server": "never started",
+      "serverLog": "server.mjs:3\nimport { findUser, checkPassword, userById } from './users.mjs';\n                   ^^^^^^^^^^^^^\nSyntaxError: The requested module './users.mjs' does not provide an export named 'checkPassword'",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     },
+     "right": {
+      "server": "never started",
+      "serverLog": "server.mjs:3\nimport { findUser, checkPassword, userById } from './users.mjs';\n                   ^^^^^^^^^^^^^\nSyntaxError: The requested module './users.mjs' does not provide an export named 'checkPassword'",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     }
+    },
+    "throws": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 500\nError: checkPassword broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSomething went wrong\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "500"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "shot": "shots/418f9276cbe6.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Something went wrong"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 500\nError: checkPassword broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSomething went wrong\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "500"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "shot": "shots/88d2cbe0e147.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Something went wrong"
+      }
+     }
+    },
+    "nothing": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/29815e0f4082.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Wrong email or password"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    }
+   }
+  },
+  "users.mjs#userById": {
+   "file": "users.mjs",
+   "name": "userById",
+   "line": 15,
+   "code": "export function userById(id) {\n  return USERS.find(u => u.id === id);\n}",
+   "runs": {
+    "deleted": {
+     "wrong": {
+      "server": "never started",
+      "serverLog": "server.mjs:3\nimport { findUser, checkPassword, userById } from './users.mjs';\n                                  ^^^^^^^^\nSyntaxError: The requested module './users.mjs' does not provide an export named 'userById'",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     },
+     "right": {
+      "server": "never started",
+      "serverLog": "server.mjs:3\nimport { findUser, checkPassword, userById } from './users.mjs';\n                                  ^^^^^^^^\nSyntaxError: The requested module './users.mjs' does not provide an export named 'userById'",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     }
+    },
+    "throws": {
+     "right": {
+      "server": "crashed",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nusers.mjs:15\nexport function userById(id) { throw new Error('userById broke (test)'); }\n                               ^\nError: userById broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [
+       "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+       "TypeError: Failed to fetch"
+      ],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    },
+    "nothing": {
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     },
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Welcome back, undefined\n\nSigned in as undefined",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/b485a698a7f8.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Welcome back, undefined · Signed in as undefined"
+      }
+     }
+    }
+   }
+  },
+  "session.mjs#createSession": {
+   "file": "session.mjs",
+   "name": "createSession",
+   "line": 5,
+   "code": "export function createSession(userId) {\n  const token = randomBytes(24).toString('hex');\n  sessions.set(token, userId);\n  return token;\n}",
+   "runs": {
+    "deleted": {
+     "wrong": {
+      "server": "never started",
+      "serverLog": "server.mjs:4\nimport { createSession, readSession } from './session.mjs';\n         ^^^^^^^^^^^^^\nSyntaxError: The requested module './session.mjs' does not provide an export named 'createSession'",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     },
+     "right": {
+      "server": "never started",
+      "serverLog": "server.mjs:4\nimport { createSession, readSession } from './session.mjs';\n         ^^^^^^^^^^^^^\nSyntaxError: The requested module './session.mjs' does not provide an export named 'createSession'",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     }
+    },
+    "throws": {
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     },
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 500\nError: createSession broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSomething went wrong\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "500"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "shot": "shots/418f9276cbe6.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Something went wrong"
+      }
+     }
+    },
+    "nothing": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Welcome back, undefined\n\nSigned in as undefined",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/b485a698a7f8.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Welcome back, undefined · Signed in as undefined"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    }
+   }
+  },
+  "session.mjs#readSession": {
+   "file": "session.mjs",
+   "name": "readSession",
+   "line": 11,
+   "code": "export function readSession(cookie) {\n  const token = /(?:^|;\\s*)sid=([^;]+)/.exec(cookie || '')?.[1];\n  return token ? sessions.get(token) : undefined;\n}",
+   "runs": {
+    "deleted": {
+     "wrong": {
+      "server": "never started",
+      "serverLog": "server.mjs:4\nimport { createSession, readSession } from './session.mjs';\n                        ^^^^^^^^^^^\nSyntaxError: The requested module './session.mjs' does not provide an export named 'readSession'",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     },
+     "right": {
+      "server": "never started",
+      "serverLog": "server.mjs:4\nimport { createSession, readSession } from './session.mjs';\n                        ^^^^^^^^^^^\nSyntaxError: The requested module './session.mjs' does not provide an export named 'readSession'",
+      "pressed": false,
+      "before": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "text": "This site can’t be reached\n\n127.0.0.1 refused to connect.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_REFUSED\nReload\nDetails",
+      "browserError": true,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [],
+      "shot": "shots/8bdae6390074.jpg",
+      "screen": {
+       "kind": "down",
+       "say": "Browser error page: This site can’t be reached"
+      }
+     }
+    },
+    "throws": {
+     "right": {
+      "server": "crashed",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nsession.mjs:11\nexport function readSession(cookie) { throw new Error('readSession broke (test)'); }\n                                      ^\nError: readSession broke (test)",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "net::ERR_CONNECTION_REFUSED"
+       }
+      ],
+      "console": [
+       "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+       "TypeError: Failed to fetch"
+      ],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    },
+    "nothing": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Welcome back, undefined\n\nSigned in as undefined",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/b485a698a7f8.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Welcome back, undefined · Signed in as undefined"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    }
+   }
+  },
+  "public/app.js#login": {
+   "file": "public/app.js",
+   "name": "login",
+   "line": 10,
+   "code": "async function login(email, password) {\n  const res = await fetch('/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });\n  const data = await res.json();\n  if (!res.ok) return showError(data.error);\n  const me = await (await fetch('/me')).json();\n  showAccount(me);\n}",
+   "runs": {
+    "deleted": {
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       }
+      ],
+      "console": [
+       "TypeError: login is not a function"
+      ],
+      "shot": "shots/333b79e099e0.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       }
+      ],
+      "console": [
+       "TypeError: login is not a function"
+      ],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    },
+    "throws": {
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       }
+      ],
+      "console": [
+       "Error: login broke (test)"
+      ],
+      "shot": "shots/333b79e099e0.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       }
+      ],
+      "console": [
+       "Error: login broke (test)"
+      ],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    },
+    "nothing": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       }
+      ],
+      "console": [],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       }
+      ],
+      "console": [],
+      "shot": "shots/333b79e099e0.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    }
+   }
+  },
+  "public/app.js#showError": {
+   "file": "public/app.js",
+   "name": "showError",
+   "line": 18,
+   "code": "function showError(message) {\n  form.querySelector('.error').textContent = message;\n  form.querySelector('button').textContent = 'Sign in';\n}",
+   "runs": {
+    "deleted": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Welcome back, Asha\n\nSigned in as asha@shop.test",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "200"
+       }
+      ],
+      "console": [],
+      "shot": "shots/33bb1a621693.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+       "ReferenceError: showError is not defined"
+      ],
+      "shot": "shots/333b79e099e0.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    },
+    "throws": {
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+       "Error: showError broke (test)"
+      ],
+      "shot": "shots/333b79e099e0.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Welcome back, Asha\n\nSigned in as asha@shop.test",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "200"
+       }
+      ],
+      "console": [],
+      "shot": "shots/33bb1a621693.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    },
+    "nothing": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Welcome back, Asha\n\nSigned in as asha@shop.test",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "200"
+       }
+      ],
+      "console": [],
+      "shot": "shots/33bb1a621693.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/333b79e099e0.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    }
+   }
+  },
+  "public/app.js#showAccount": {
+   "file": "public/app.js",
+   "name": "showAccount",
+   "line": 23,
+   "code": "function showAccount(me) {\n  app.replaceChildren(); // clear the login form\n  app.insertAdjacentHTML('beforeend', `<h1>Welcome back, ${escapeHtml(me.name)}</h1><p>Signed in as ${escapeHtml(me.email)}</p>`);\n}",
+   "runs": {
+    "deleted": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "200"
+       }
+      ],
+      "console": [
+       "ReferenceError: showAccount is not defined"
+      ],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    },
+    "throws": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "200"
+       }
+      ],
+      "console": [
+       "Error: showAccount broke (test)"
+      ],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    },
+    "nothing": {
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     },
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nSigning in…",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "200"
+       }
+      ],
+      "console": [],
+      "shot": "shots/9dd999c2608c.jpg",
+      "screen": {
+       "kind": "stuck",
+       "say": "Still stuck on “Signing in…” after 3 s"
+      }
+     }
+    }
+   }
+  },
+  "public/app.js#escapeHtml": {
+   "file": "public/app.js",
+   "name": "escapeHtml",
+   "line": 28,
+   "code": "function escapeHtml(text) {\n  return String(text).replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' })[c]);\n}",
+   "runs": {
+    "deleted": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "200"
+       }
+      ],
+      "console": [
+       "ReferenceError: escapeHtml is not defined"
+      ],
+      "shot": "shots/b4084881aa49.jpg",
+      "screen": {
+       "kind": "blank",
+       "say": "Blank screen"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    },
+    "throws": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "200"
+       }
+      ],
+      "console": [
+       "Error: escapeHtml broke (test)"
+      ],
+      "shot": "shots/b4084881aa49.jpg",
+      "screen": {
+       "kind": "blank",
+       "say": "Blank screen"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    },
+    "nothing": {
+     "right": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 200",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Welcome back, undefined\n\nSigned in as undefined",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/me",
+        "result": "200"
+       }
+      ],
+      "console": [],
+      "shot": "shots/b485a698a7f8.jpg",
+      "screen": {
+       "kind": "changed",
+       "say": "Shows: Welcome back, undefined · Signed in as undefined"
+      }
+     },
+     "wrong": {
+      "server": "running",
+      "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+      "pressed": true,
+      "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+      "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+      "browserError": false,
+      "requests": [
+       {
+        "method": "GET",
+        "path": "/",
+        "result": "200"
+       },
+       {
+        "method": "GET",
+        "path": "/app.js",
+        "result": "200"
+       },
+       {
+        "method": "POST",
+        "path": "/login",
+        "result": "401"
+       }
+      ],
+      "console": [
+       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "shot": "shots/8ab70b37ed7e.jpg",
+      "screen": {
+       "kind": "same",
+       "say": "Looks normal: no visible change"
+      }
+     }
+    }
+   }
+  }
+ },
+ "baseline": {
+  "right": {
+   "server": "running",
+   "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 200\nGET /me 200",
+   "pressed": true,
+   "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+   "text": "Welcome back, Asha\n\nSigned in as asha@shop.test",
+   "browserError": false,
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/",
+     "result": "200"
+    },
+    {
+     "method": "GET",
+     "path": "/app.js",
+     "result": "200"
+    },
+    {
+     "method": "POST",
+     "path": "/login",
+     "result": "200"
+    },
+    {
+     "method": "GET",
+     "path": "/me",
+     "result": "200"
+    }
+   ],
+   "console": [],
+   "shot": "shots/33bb1a621693.jpg",
+   "screen": {
+    "kind": "same",
+    "say": "Welcome back, Asha"
+   }
+  },
+  "wrong": {
+   "server": "running",
+   "serverLog": "GET / 200\nGET /app.js 200\nPOST /login 401",
+   "pressed": true,
+   "before": "Sign in to Shop\nEmail \nPassword \n\nSign in",
+   "text": "Sign in to Shop\nEmail \nPassword \n\nWrong email or password\n\nSign in",
+   "browserError": false,
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/",
+     "result": "200"
+    },
+    {
+     "method": "GET",
+     "path": "/app.js",
+     "result": "200"
+    },
+    {
+     "method": "POST",
+     "path": "/login",
+     "result": "401"
+    }
+   ],
+   "console": [
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+   ],
+   "shot": "shots/8ab70b37ed7e.jpg",
+   "screen": {
+    "kind": "same",
+    "say": "Wrong email or password"
+   }
+  }
+ }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop: sign in</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; background: #fff1f2; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+  #app { background: #fff; border: 1px solid #fecdd3; border-radius: 14px; padding: 32px; width: 340px; }
+  h1 { margin: 0 0 16px; font-size: 22px; }
+  label { display: block; margin-top: 12px; font-size: 14px; }
+  input { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #d4d4d8; border-radius: 8px; font: inherit; }
+  button { margin-top: 18px; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: #E11D48; color: #fff; font: 600 15px system-ui, sans-serif; }
+  .error { color: #be123c; min-height: 1.5em; margin: 10px 0 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <form id="login">
+    <h1>Sign in to Shop</h1>
+    <label>Email <input name="email" type="email" required></label>
+    <label>Password <input name="password" type="password" required></label>
+    <p class="error" role="alert"></p>
+    <button>Sign in</button>
+  </form>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

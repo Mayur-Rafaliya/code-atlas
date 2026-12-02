@@ -8,13 +8,13 @@
 |---|---|
 | [![Code Atlas launch video in English](docs/video/thumbnail-en.jpg)](https://codeatlas.mayur.life/#watch-en) | [![Code Atlas launch video in Hindi](docs/video/thumbnail-hi.jpg)](https://codeatlas.mayur.life/#watch-hi) |
 
-A Claude Code skill that turns any codebase, in any programming language, into a private website that explains how the code works. It shows a map you can zoom into, plain-English explanations of every part, the code itself, and a knowledge graph of how everything connects.
+A Claude Code skill that turns any codebase, in any programming language, into a private website that explains how the code works. It shows a map you can click into, plain-English explanations of every part, the code itself, and a knowledge graph of how everything connects.
 
 It is built for people learning a codebase: newcomers to a team, people who built something with AI and now want to understand it, or anyone coming back to old code.
 
 | Map | Beginner |
 |---|---|
-| ![Map view: areas of a demo codebase as cards](docs/screenshots/1-map-overview.png) | ![Beginner view: a function with Takes in, Does, Gives back, the level switch and its changed lines](docs/screenshots/2-beginner-file.png) |
+| ![Map view: areas of a demo codebase as cards](docs/screenshots/1-map-overview.png) | ![Map: a function with Takes in, Does, Gives back, the level switch and its changed lines](docs/screenshots/2-beginner-file.png) |
 | **Story** | **Graph** |
 | ![Story view: the code as a space station, with the World menu](docs/screenshots/3-story.png) | ![Graph view: every function as a dot, clustered by area](docs/screenshots/4-graph.png) |
 
@@ -22,10 +22,10 @@ It is built for people learning a codebase: newcomers to a team, people who buil
 
 ## What you get
 
-Code Atlas creates one folder, `code-atlas/`, inside your project. Open `code-atlas/index.html` in a browser. It has four views:
+Code Atlas creates one folder, `code-atlas/`, inside your project. Open `code-atlas/index.html` in a browser. It has three views, plus Break it:
 
-- **Map:** areas of the codebase, then folders, files and functions. Click to zoom in; the camera glides in and out so you never lose your place. Wires show who calls whom.
-- **Beginner:** every box gets a job (Boss, Worker, Helper, Ingredients, Decoration) and three panels: *Takes in → Does → Gives back*.
+- **Map:** areas of the codebase, then folders, files and functions. Click a box to see what is inside it; the trail at the top takes you back. Wires show who calls whom.
+  - Every box gets a job (Boss, Worker, Helper, Ingredients, Decoration) and three panels: *Takes in → Does → Gives back*.
   - Wires carry short labels ("get orders", "label it").
   - **Play** steps through a file in the order the code runs.
   - **Follow this** shows one chain from start to finish.
@@ -35,11 +35,12 @@ Code Atlas creates one folder, `code-atlas/`, inside your project. Open `code-at
   - Every file or function is a dot coloured by its area; every connection is a line.
   - Click a dot to light up its neighbours.
   - Download the graph as JSON or GraphML for tools like Gephi, yEd or Cytoscape.
+- **Break it** (demo for now): a step-by-step lesson where you remove one piece of code at a time and see what really happens: a blank page, a stuck button, an error message or the whole site down. Every result is a real screenshot from running the app with that piece removed, not a guess. Functions in the lesson also get a *What if this is removed?* button on the map. See [`demo/lessons`](demo/lessons/shop-login).
 
 **Also included:**
 - **Three explanation levels:** Simple (for kids and complete beginners), Normal, and Technical (for developers: signature, lines and connections).
 - **What changed:** a Changes button outlines every file and function changed since the last commit, or not committed yet, and shows the changed lines. Handy right after an AI assistant edits your code.
-- **Phones and tablets:** every view works on a small screen, with pinch to zoom and the details in a sheet under the map.
+- **Phones and tablets:** every view works on a small screen, with the details in a sheet under the map.
 - Search, guided tours, a glossary of coding words, progress marks ("I understand this") and light and dark mode.
 - An optional rescan after every commit, which flags new or changed code so the explanations can be refreshed.
 
@@ -94,6 +95,7 @@ A large codebase gets a working map in seconds. The explanations take longer, be
 ```
 cd demo/shop && git init
 node ../../plugins/code-atlas/skills/code-atlas/scripts/init.mjs
+mkdir -p code-atlas/lessons && cp -R ../lessons/shop-login code-atlas/lessons/   # the Break it lesson
 node ../../plugins/code-atlas/skills/code-atlas/scripts/scan.mjs
 open code-atlas/index.html
 ```
